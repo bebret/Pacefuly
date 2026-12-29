@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_background">#F1E3FF</color>
+    <color name="surface_background">#F8F2FF</color>
+    <color name="ink">#262F6A</color>
+    <color name="lavender">#7C73C0</color>
+    <color name="lavender_soft">#AAA0F3</color>
+    <color name="field_background">#F6F4FF</color>
+    <color name="card_blue">#F4F7FF</color>
+    <color name="card_peach">#FFEADB</color>
+    <color name="accent_orange">#FFAD40</color>
+    <color name="coral">#FF8080</color>
+    <color name="muted">#8E8F96</color>
+    <color name="track">#B8B8C6</color>
+</resources>

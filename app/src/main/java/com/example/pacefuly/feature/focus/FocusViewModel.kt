@@ -1,0 +1,219 @@
+package com.example.pacefuly.feature.focus
+
+import android.os.SystemClock
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.pacefuly.feature.vault.data.RewardSource
+import com.example.pacefuly.feature.vault.data.VaultStore
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/** Efek sekali-jalan yang dikonsumsi UI (getaran halus saat sesi selesai). */
+sealed interface FocusEffect {
+    data object SessionComplete : FocusEffect
+}
+
+class FocusViewModel : ViewModel() {
+
+    private val _uiState = MutableStateFlow(FocusUiState())
+    val uiState: StateFlow<FocusUiState> = _uiState.asStateFlow()
+
+    private val _effects = Channel<FocusEffect>(Channel.BUFFERED)
+    val effects = _effects.receiveAsFlow()
+
+    private val ambientPlayer = AmbientSoundPlayer()
+
+    private var timerJob: Job? = null
+
+    // Timer berbasis timestamp: tetap akurat walau layar mati atau app di background.
+    private var anchorRemainingMillis = 0L
+    private var anchorAtElapsed = 0L
+
+    fun onEvent(event: FocusEvent) {
+        when (event) {
+            is FocusEvent.SelectDuration -> selectDuration(event.duration)
+            is FocusEvent.SetCustomMinutes -> setCustomMinutes(event.minutes)
+            is FocusEvent.SelectAmbient -> selectAmbient(event.ambient)
+            FocusEvent.ToggleSoftAnimations ->
+                _uiState.update { it.copy(softAnimations = !it.softAnimations) }
+
+            FocusEvent.ToggleHaptic -> _uiState.update { it.copy(hapticOnEnd = !it.hapticOnEnd) }
+            FocusEvent.Start -> start()
+            FocusEvent.Pause -> pause()
+            FocusEvent.Resume -> resume()
+            FocusEvent.Reset -> reset()
+            FocusEvent.SkipToSetup -> toSetup()
+            FocusEvent.DismissReward -> _uiState.update { it.copy(reward = null) }
+        }
+    }
+
+    private fun selectDuration(duration: FocusDuration) {
+        val state = _uiState.value
+        if (state.phase != FocusPhase.Setup) return
+        val minutes = if (duration == FocusDuration.Custom) state.customMinutes else duration.minutes
+        applySetupMinutes(duration = duration, minutes = minutes)
+    }
+
+    private fun setCustomMinutes(minutes: Int) {
+        if (_uiState.value.phase != FocusPhase.Setup) return
+        val clamped = minutes
+            .coerceIn(FocusDuration.MinCustomMinutes, FocusDuration.MaxCustomMinutes)
+        applySetupMinutes(duration = FocusDuration.Custom, minutes = clamped)
+    }
+
+    private fun applySetupMinutes(duration: FocusDuration, minutes: Int) {
+        val seconds = minutes * 60
+        _uiState.update {
+            it.copy(
+                duration = duration,
+                customMinutes = if (duration == FocusDuration.Custom) minutes else it.customMinutes,
+                remainingSeconds = seconds,
+                totalSeconds = seconds,
+                hasInteracted = true,
+            )
+        }
+    }
+
+    private fun selectAmbient(ambient: AmbientSound) {
+        _uiState.update { it.copy(ambient = ambient) }
+        syncAmbient()
+    }
+
+    private fun start() {
+        val state = _uiState.value
+        if (state.phase == FocusPhase.Running) return
+        val seconds = if (state.phase == FocusPhase.Setup) {
+            state.selectedMinutes * 60
+        } else {
+            state.remainingSeconds
+        }
+        if (seconds <= 0) return
+
+        _uiState.update {
+            it.copy(
+                phase = FocusPhase.Running,
+                remainingSeconds = seconds,
+                totalSeconds = if (it.phase == FocusPhase.Setup) seconds else it.totalSeconds,
+                hasInteracted = true,
+            )
+        }
+        runTimer(seconds)
+        syncAmbient()
+    }
+
+    private fun pause() {
+        if (_uiState.value.phase != FocusPhase.Running) return
+        pauseTimer()
+        _uiState.update { it.copy(phase = FocusPhase.Paused) }
+        ambientPlayer.setSound(viewModelScope, AmbientSound.None)
+    }
+
+    private fun resume() {
+        if (_uiState.value.phase != FocusPhase.Paused) return
+        val remaining = _uiState.value.remainingSeconds
+        if (remaining <= 0) return
+        _uiState.update { it.copy(phase = FocusPhase.Running) }
+        runTimer(remaining)
+        syncAmbient()
+    }
+
+    private fun reset() {
+        pauseTimer()
+        ambientPlayer.setSound(viewModelScope, AmbientSound.None)
+        val state = _uiState.value
+        val seconds = state.selectedMinutes * 60
+        _uiState.update {
+            it.copy(
+                phase = FocusPhase.Setup,
+                remainingSeconds = seconds,
+                totalSeconds = seconds,
+                isAmbientLoading = false,
+                completedMinutes = 0,
+                reward = null,
+            )
+        }
+    }
+
+    private fun toSetup() {
+        reset()
+        _uiState.update { it.copy(ambient = AmbientSound.None, hasInteracted = true) }
+    }
+
+    private fun syncAmbient() {
+        val state = _uiState.value
+        val active = state.phase == FocusPhase.Running || state.phase == FocusPhase.Paused
+        val target = if (active) state.ambient else AmbientSound.None
+        _uiState.update { it.copy(isAmbientLoading = target != AmbientSound.None) }
+        ambientPlayer.setSound(viewModelScope, target)
+        if (target != AmbientSound.None) {
+            viewModelScope.launch {
+                delay(450)
+                _uiState.update { it.copy(isAmbientLoading = false) }
+            }
+        }
+    }
+
+    private fun runTimer(seconds: Int) {
+        timerJob?.cancel()
+        anchorRemainingMillis = seconds * 1000L
+        anchorAtElapsed = SystemClock.elapsedRealtime()
+
+        timerJob = viewModelScope.launch {
+            while (isActive) {
+                delay(TICK_MS)
+                val elapsed = SystemClock.elapsedRealtime() - anchorAtElapsed
+                val remainingMillis = (anchorRemainingMillis - elapsed).coerceAtLeast(0L)
+                val remaining = ((remainingMillis + 999L) / 1000L).toInt()
+                _uiState.update { state ->
+                    if (state.phase != FocusPhase.Running) state
+                    else state.copy(remainingSeconds = remaining)
+                }
+                if (remainingMillis <= 0L) {
+                    complete()
+                    break
+                }
+            }
+        }
+    }
+
+    private fun pauseTimer() {
+        anchorRemainingMillis = _uiState.value.remainingSeconds * 1000L
+        anchorAtElapsed = SystemClock.elapsedRealtime()
+        timerJob?.cancel()
+        timerJob = null
+    }
+
+    private fun complete() {
+        timerJob = null
+        ambientPlayer.setSound(viewModelScope, AmbientSound.None)
+        val reward = VaultStore.award(RewardSource.FocusSession)
+        _uiState.update {
+            it.copy(
+                phase = FocusPhase.Complete,
+                remainingSeconds = 0,
+                isAmbientLoading = false,
+                cyclesCompleted = it.cyclesCompleted + 1,
+                completedMinutes = it.totalSeconds / 60,
+                reward = reward,
+            )
+        }
+        _effects.trySend(FocusEffect.SessionComplete)
+    }
+
+    override fun onCleared() {
+        timerJob?.cancel()
+        ambientPlayer.release()
+    }
+
+    private companion object {
+        const val TICK_MS = 250L
+    }
+}
