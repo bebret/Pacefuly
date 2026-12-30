@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -43,6 +42,7 @@ import com.example.pacefuly.core.designsystem.Lavender
 import com.example.pacefuly.core.designsystem.Muted
 import com.example.pacefuly.core.designsystem.PrimaryButton
 import com.example.pacefuly.core.designsystem.SurfaceBackground
+import com.example.pacefuly.core.designsystem.SurfaceElevated
 
 @Composable
 fun EmpathyScreen(
@@ -65,7 +65,7 @@ fun EmpathyScreen(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(999.dp))
-                .background(Color.White.copy(alpha = 0.7f))
+                .background(SurfaceElevated.copy(alpha = 0.7f))
                 .padding(horizontal = 14.dp, vertical = 7.dp),
         ) {
             Text(
@@ -106,7 +106,7 @@ fun EmpathyScreen(
                     modifier = Modifier
                         .size(104.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.65f)),
+                        .background(SurfaceElevated.copy(alpha = 0.65f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(text = "💜", fontSize = 48.sp)

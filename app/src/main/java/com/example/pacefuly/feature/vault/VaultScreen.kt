@@ -55,6 +55,7 @@ import com.example.pacefuly.core.designsystem.Muted
 import com.example.pacefuly.core.designsystem.PrimaryButton
 import com.example.pacefuly.core.designsystem.StarIcon
 import com.example.pacefuly.core.designsystem.SurfaceBackground
+import com.example.pacefuly.core.designsystem.SurfaceElevated
 import com.example.pacefuly.core.designsystem.Track
 import com.example.pacefuly.feature.vault.data.LevelInfo
 import com.example.pacefuly.feature.vault.data.VaultKind
@@ -339,7 +340,7 @@ private fun CollectibleCard(
         modifier = modifier
             .height(168.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(if (unlocked) CardBlue else Color.White.copy(alpha = 0.6f))
+            .background(if (unlocked) CardBlue else SurfaceElevated.copy(alpha = 0.6f))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -395,6 +396,7 @@ private fun RarityPill(rarity: VaultRarity) {
     }
 }
 
+@Composable
 private fun rarityColor(rarity: VaultRarity): Color = when (rarity) {
     VaultRarity.Common -> LavenderSoft
     VaultRarity.Rare -> Lavender
@@ -438,7 +440,7 @@ private fun ItemDetailDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(28.dp))
-                .background(Color.White)
+                .background(SurfaceElevated)
                 .padding(horizontal = 24.dp, vertical = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

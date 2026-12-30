@@ -1,5 +1,9 @@
 package com.example.pacefuly.feature.profile
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,27 +37,41 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.pacefuly.R
+import com.example.pacefuly.core.designsystem.AccentOrange
 import com.example.pacefuly.core.designsystem.CardBlue
 import com.example.pacefuly.core.designsystem.CardPeach
 import com.example.pacefuly.core.designsystem.Coral
 import com.example.pacefuly.core.designsystem.Ink
 import com.example.pacefuly.core.designsystem.Lavender
-import com.example.pacefuly.core.designsystem.LavenderSoft
+import com.example.pacefuly.core.designsystem.MoonIcon
 import com.example.pacefuly.core.designsystem.Muted
+import com.example.pacefuly.core.designsystem.OutlineSoft
+import com.example.pacefuly.core.designsystem.PacefulyTheme
+import com.example.pacefuly.core.designsystem.PurpleBackground
+import com.example.pacefuly.core.designsystem.SunIcon
+import com.example.pacefuly.core.designsystem.SurfaceElevated
 
 @Composable
 fun ProfileScreen(
     displayName: String,
+    darkMode: Boolean,
+    onToggleDarkMode: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
+    val toggleDescription = stringResource(R.string.cd_toggle_dark_mode)
 
     Column(
         modifier = modifier
@@ -107,13 +126,82 @@ fun ProfileScreen(
             }
         }
 
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(20.dp))
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
-                .background(Color.White.copy(alpha = 0.75f))
+                .background(SurfaceElevated.copy(alpha = 0.85f))
+                .padding(20.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.profile_appearance_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = Ink,
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(onClick = onToggleDarkMode)
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.profile_dark_mode),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = Ink,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(
+                            if (darkMode) R.string.profile_dark_mode_on
+                            else R.string.profile_dark_mode_off,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Muted,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(CardBlue)
+                        .border(1.dp, OutlineSoft, CircleShape)
+                        .semantics {
+                            contentDescription = toggleDescription
+                            role = Role.Switch
+                        }
+                        .clickable(onClick = onToggleDarkMode),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AnimatedContent(
+                        targetState = darkMode,
+                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        label = "themeIcon",
+                    ) { isDark ->
+                        if (isDark) {
+                            SunIcon(tint = AccentOrange, modifier = Modifier.size(24.dp))
+                        } else {
+                            MoonIcon(tint = Lavender, modifier = Modifier.size(22.dp))
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(18.dp))
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(SurfaceElevated.copy(alpha = 0.75f))
                 .padding(20.dp),
         ) {
             Text(
@@ -212,7 +300,7 @@ private fun DeleteAccountDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(28.dp))
-                .background(Color.White)
+                .background(SurfaceElevated)
                 .padding(horizontal = 22.dp, vertical = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -254,6 +342,38 @@ private fun DeleteAccountDialog(
                     .clip(RoundedCornerShape(14.dp))
                     .clickable(onClick = onDismiss)
                     .padding(horizontal = 24.dp, vertical = 12.dp),
+            )
+        }
+    }
+}
+
+@Preview(name = "Profile Light", widthDp = 400, heightDp = 860)
+@Composable
+private fun ProfileScreenLightPreview() {
+    PacefulyTheme(darkTheme = false) {
+        Box(Modifier.fillMaxSize().background(PurpleBackground)) {
+            ProfileScreen(
+                displayName = "Lily",
+                darkMode = false,
+                onToggleDarkMode = {},
+                onSignOut = {},
+                onDeleteAccount = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Profile Dark", widthDp = 400, heightDp = 860)
+@Composable
+private fun ProfileScreenDarkPreview() {
+    PacefulyTheme(darkTheme = true) {
+        Box(Modifier.fillMaxSize().background(PurpleBackground)) {
+            ProfileScreen(
+                displayName = "Lily",
+                darkMode = true,
+                onToggleDarkMode = {},
+                onSignOut = {},
+                onDeleteAccount = {},
             )
         }
     }

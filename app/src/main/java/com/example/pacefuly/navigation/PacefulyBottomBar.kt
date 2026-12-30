@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.pacefuly.R
@@ -29,6 +28,7 @@ import com.example.pacefuly.core.designsystem.Ink
 import com.example.pacefuly.core.designsystem.Lavender
 import com.example.pacefuly.core.designsystem.PeopleIcon
 import com.example.pacefuly.core.designsystem.ProfileIcon
+import com.example.pacefuly.core.designsystem.SurfaceElevated
 
 enum class HomeTab(val labelRes: Int) {
     Home(R.string.tab_home),
@@ -47,7 +47,7 @@ fun PacefulyBottomBar(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 55.dp, topEnd = 55.dp))
-            .background(Color.White)
+            .background(SurfaceElevated)
             .navigationBarsPadding()
             .padding(top = 18.dp, bottom = 14.dp),
     ) {

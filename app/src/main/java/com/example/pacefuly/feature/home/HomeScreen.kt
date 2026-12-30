@@ -39,6 +39,7 @@ import com.example.pacefuly.core.designsystem.CardBlue
 import com.example.pacefuly.core.designsystem.CardPeach
 import com.example.pacefuly.core.designsystem.HeartIcon
 import com.example.pacefuly.core.designsystem.Ink
+import com.example.pacefuly.core.designsystem.IsDarkTheme
 import com.example.pacefuly.core.designsystem.Lavender
 import com.example.pacefuly.core.designsystem.LavenderSoft
 import com.example.pacefuly.core.designsystem.Muted
@@ -77,6 +78,7 @@ fun HomeScreen(
         Image(
             painter = painterResource(R.drawable.bg_watercolor),
             contentDescription = null,
+            alpha = if (IsDarkTheme) 0.14f else 1f,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(430.dp)

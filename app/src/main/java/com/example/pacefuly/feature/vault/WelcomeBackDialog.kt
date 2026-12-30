@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -33,6 +32,7 @@ import com.example.pacefuly.core.designsystem.CardPeach
 import com.example.pacefuly.core.designsystem.Ink
 import com.example.pacefuly.core.designsystem.Muted
 import com.example.pacefuly.core.designsystem.PrimaryButton
+import com.example.pacefuly.core.designsystem.SurfaceElevated
 import com.example.pacefuly.feature.vault.data.WelcomeBackOffer
 
 /**
@@ -54,7 +54,7 @@ fun WelcomeBackDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 28.dp)
                 .clip(RoundedCornerShape(30.dp))
-                .background(Color.White)
+                .background(SurfaceElevated)
                 .padding(horizontal = 22.dp, vertical = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

@@ -53,6 +53,7 @@ import com.example.pacefuly.core.designsystem.LavenderSoft
 import com.example.pacefuly.core.designsystem.Muted
 import com.example.pacefuly.core.designsystem.PrimaryButton
 import com.example.pacefuly.core.designsystem.SecondaryButton
+import com.example.pacefuly.core.designsystem.SurfaceElevated
 import com.example.pacefuly.feature.taskbreaker.data.StepDto
 
 private val EXTRA_TIME_OPTIONS = listOf(2, 5, 10)
@@ -211,6 +212,8 @@ private fun TimerCard(
             modifier = Modifier.size(132.dp),
             contentAlignment = Alignment.Center,
         ) {
+            val timerTrackColor = Lavender.copy(alpha = 0.18f)
+            val timerArcColor = if (isTimeUp) Coral else Lavender
             Canvas(Modifier.size(132.dp)) {
                 val strokeWidth = 10.dp.toPx()
                 val inset = strokeWidth / 2
@@ -219,7 +222,7 @@ private fun TimerCard(
                     size.height - strokeWidth,
                 )
                 drawArc(
-                    color = Lavender.copy(alpha = 0.18f),
+                    color = timerTrackColor,
                     startAngle = -90f,
                     sweepAngle = 360f,
                     useCenter = false,
@@ -229,7 +232,7 @@ private fun TimerCard(
                 )
                 if (progress > 0f) {
                     drawArc(
-                        color = if (isTimeUp) Coral else Lavender,
+                        color = timerArcColor,
                         startAngle = -90f,
                         sweepAngle = 360f * progress.coerceIn(0f, 1f),
                         useCenter = false,
@@ -246,7 +249,7 @@ private fun TimerCard(
                     style = MaterialTheme.typography.headlineLarge,
                     fontSize = 30.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = if (isTimeUp) Color(0xFFC0392B) else Lavender,
+                    color = if (isTimeUp) Coral else Lavender,
                 )
                 Text(
                     text = stringResource(
@@ -322,7 +325,7 @@ private fun CompactButton(
                 when {
                     filled && enabled -> Lavender
                     filled -> Lavender.copy(alpha = 0.45f)
-                    else -> Color.White
+                    else -> SurfaceElevated
                 },
             )
             .then(
@@ -357,7 +360,7 @@ private fun BreakPanel(
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
             .border(1.dp, LavenderSoft, RoundedCornerShape(22.dp))
-            .background(Color(0xFFFAF8FF))
+            .background(FieldBackground)
             .padding(14.dp),
     ) {
         when {
@@ -503,7 +506,7 @@ private fun ChecklistItem(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isActive) Color(0xFFF7F4FF) else Color.Transparent)
+            .background(if (isActive) FieldBackground else Color.Transparent)
             .padding(horizontal = 12.dp, vertical = 13.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -531,7 +534,7 @@ private fun ChecklistItem(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFFF7F4FF))
+                        .background(FieldBackground)
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                 ) {
                     subs.forEach { sub ->
@@ -583,7 +586,7 @@ private fun CheckBox(checked: Boolean, onClick: () -> Unit) {
             .padding(top = 1.dp)
             .size(26.dp)
             .clip(RoundedCornerShape(9.dp))
-            .background(if (checked) Lavender else Color.White)
+            .background(if (checked) Lavender else SurfaceElevated)
             .border(
                 width = 2.dp,
                 color = if (checked) Lavender else LavenderSoft,
@@ -607,7 +610,7 @@ private fun TimerDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(26.dp))
-                .background(Color.White)
+                .background(SurfaceElevated)
                 .padding(horizontal = 24.dp, vertical = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

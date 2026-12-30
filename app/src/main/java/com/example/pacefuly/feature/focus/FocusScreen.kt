@@ -82,12 +82,14 @@ import com.example.pacefuly.core.designsystem.CardPeach
 import com.example.pacefuly.core.designsystem.CompanionText
 import com.example.pacefuly.core.designsystem.FieldBackground
 import com.example.pacefuly.core.designsystem.Ink
+import com.example.pacefuly.core.designsystem.IsDarkTheme
 import com.example.pacefuly.core.designsystem.Lavender
 import com.example.pacefuly.core.designsystem.LavenderSoft
 import com.example.pacefuly.core.designsystem.Muted
 import com.example.pacefuly.core.designsystem.PacefulyTheme
 import com.example.pacefuly.core.designsystem.PrimaryButton
 import com.example.pacefuly.core.designsystem.SecondaryButton
+import com.example.pacefuly.core.designsystem.SurfaceElevated
 import com.example.pacefuly.feature.companion.CompanionAvatar
 import com.example.pacefuly.feature.companion.CompanionAvatars
 import com.example.pacefuly.feature.companion.data.CompanionStore
@@ -99,6 +101,11 @@ private val CalmMint = Color(0xFFBFE8DC)
 private val CalmSky = Color(0xFFD8E4FF)
 private val CalmCream = Color(0xFFFFF3E4)
 private val CalmRose = Color(0xFFFFE0E0)
+
+private val DarkCalmMint = Color(0xFF1D3330)
+private val DarkCalmSky = Color(0xFF1E2640)
+private val DarkCalmCream = Color(0xFF332828)
+private val DarkCalmRose = Color(0xFF38222C)
 
 @Composable
 fun FocusScreen(
@@ -195,7 +202,7 @@ private fun FocusSetupContent(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
-                        .background(Color.White.copy(alpha = 0.7f))
+                        .background(SurfaceElevated.copy(alpha = 0.7f))
                         .padding(horizontal = 14.dp, vertical = 7.dp),
                 ) {
                     Text(
@@ -211,7 +218,7 @@ private fun FocusSetupContent(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.7f))
+                        .background(SurfaceElevated.copy(alpha = 0.7f))
                         .clickable(onClick = { onEvent(FocusEvent.ToggleSoftAnimations) }),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -349,7 +356,7 @@ private fun DurationOption(
     onClick: () -> Unit,
 ) {
     val border = if (selected) Lavender else LavenderSoft.copy(alpha = 0.5f)
-    val background = if (selected) Lavender.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.72f)
+    val background = if (selected) Lavender.copy(alpha = 0.14f) else SurfaceElevated.copy(alpha = 0.72f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -502,7 +509,7 @@ private fun CustomDurationPicker(
                     .fillMaxWidth()
                     .height(8.dp)
                     .clip(RoundedCornerShape(999.dp))
-                    .background(Color.White.copy(alpha = 0.9f)),
+                    .background(SurfaceElevated.copy(alpha = 0.9f)),
             )
             Box(
                 modifier = Modifier
@@ -520,7 +527,7 @@ private fun CustomDurationPicker(
                         .offset(x = thumbSpace * progress.coerceIn(0f, 1f))
                         .size(26.dp)
                         .clip(CircleShape)
-                        .background(Color.White)
+                        .background(SurfaceElevated)
                         .border(2.5.dp, Lavender, CircleShape),
                 )
             }
@@ -545,7 +552,7 @@ private fun StepperButton(
         modifier = Modifier
             .size(44.dp)
             .clip(CircleShape)
-            .background(if (enabled) Color.White else Color.White.copy(alpha = 0.5f))
+            .background(if (enabled) SurfaceElevated else SurfaceElevated.copy(alpha = 0.5f))
             .border(1.5.dp, tint.copy(alpha = 0.6f), CircleShape)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -568,7 +575,7 @@ private fun AmbientChip(
 ) {
     val background = when {
         selected -> Lavender
-        else -> Color.White.copy(alpha = 0.72f)
+        else -> SurfaceElevated.copy(alpha = 0.72f)
     }
     Column(
         modifier = modifier
@@ -626,7 +633,7 @@ private fun SoftSettingRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.72f))
+            .background(SurfaceElevated.copy(alpha = 0.72f))
             .toggleable(
                 value = checked,
                 role = Role.Switch,
@@ -698,7 +705,7 @@ private fun FocusRunningContent(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
-                        .background(Color.White.copy(alpha = 0.7f))
+                        .background(SurfaceElevated.copy(alpha = 0.7f))
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Text(
@@ -792,7 +799,7 @@ private fun AmbientStatusBar(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(Color.White.copy(alpha = 0.72f))
+            .background(SurfaceElevated.copy(alpha = 0.72f))
             .padding(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -900,12 +907,14 @@ private fun BreathingTimer(
                 ),
         )
 
+        val ringTrackColor = SurfaceElevated.copy(alpha = 0.85f)
+        val palette = ringPalette(fraction)
         Canvas(Modifier.size(ringDiameter)) {
             val stroke = ringStroke.toPx()
             val inset = stroke / 2
             val arcSize = Size(size.width - stroke, size.height - stroke)
             drawArc(
-                color = Color.White.copy(alpha = 0.85f),
+                color = ringTrackColor,
                 startAngle = -90f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -915,7 +924,7 @@ private fun BreathingTimer(
             )
             if (animatedProgress > 0f) {
                 drawArc(
-                    brush = Brush.sweepGradient(ringPalette(fraction)),
+                    brush = Brush.sweepGradient(palette),
                     startAngle = -90f,
                     sweepAngle = 360f * animatedProgress.coerceIn(0f, 1f),
                     useCenter = false,
@@ -937,6 +946,7 @@ private fun BreathingTimer(
 }
 
 /** Palet ring bergeser dari mint (sesi singkat) ke lavender pekat (sesi panjang). */
+@Composable
 private fun ringPalette(fraction: Float): List<Color> {
     val warm = listOf(CalmMint, CalmSky, LavenderSoft, Lavender)
     val deep = listOf(CalmSky, LavenderSoft, Lavender, Ink.copy(alpha = 0.85f))
@@ -949,7 +959,7 @@ private fun EndSessionButton(onClick: () -> Unit, modifier: Modifier = Modifier)
         modifier = modifier
             .height(70.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(Color.White.copy(alpha = 0.85f))
+            .background(SurfaceElevated.copy(alpha = 0.85f))
             .border(1.5.dp, LavenderSoft.copy(alpha = 0.6f), RoundedCornerShape(24.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -987,7 +997,7 @@ private fun FocusCompleteContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(30.dp))
-                    .background(Color.White.copy(alpha = 0.82f))
+                    .background(SurfaceElevated.copy(alpha = 0.82f))
                     .padding(vertical = 30.dp, horizontal = 22.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -1127,10 +1137,19 @@ private fun CalmBackdrop(phase: FocusPhase, soft: Boolean) {
         label = "drift",
     )
 
-    val base = when (phase) {
-        FocusPhase.Setup -> listOf(CalmSky, Color(0xFFF3EEFF), CalmCream)
-        FocusPhase.Running, FocusPhase.Paused -> listOf(Color(0xFFEAF1FF), Color(0xFFF5EEFF), CalmMint)
-        FocusPhase.Complete -> listOf(CalmCream, CalmRose, Color(0xFFF3EEFF))
+    val isDark = IsDarkTheme
+    val base = if (isDark) {
+        when (phase) {
+            FocusPhase.Setup -> listOf(DarkCalmSky, Color(0xFF211B36), DarkCalmCream)
+            FocusPhase.Running, FocusPhase.Paused -> listOf(Color(0xFF1A223B), Color(0xFF201A33), DarkCalmMint)
+            FocusPhase.Complete -> listOf(DarkCalmCream, DarkCalmRose, Color(0xFF211B36))
+        }
+    } else {
+        when (phase) {
+            FocusPhase.Setup -> listOf(CalmSky, Color(0xFFF3EEFF), CalmCream)
+            FocusPhase.Running, FocusPhase.Paused -> listOf(Color(0xFFEAF1FF), Color(0xFFF5EEFF), CalmMint)
+            FocusPhase.Complete -> listOf(CalmCream, CalmRose, Color(0xFFF3EEFF))
+        }
     }
 
     Box(
@@ -1138,6 +1157,7 @@ private fun CalmBackdrop(phase: FocusPhase, soft: Boolean) {
             .fillMaxSize()
             .background(Brush.verticalGradient(base)),
     ) {
+        val blobColor = if (isDark) DarkCalmMint else CalmMint
         Box(
             modifier = Modifier
                 .size(320.dp)
@@ -1148,7 +1168,7 @@ private fun CalmBackdrop(phase: FocusPhase, soft: Boolean) {
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
-                        listOf(CalmMint.copy(alpha = 0.55f), Color.Transparent),
+                        listOf(blobColor.copy(alpha = 0.55f), Color.Transparent),
                     ),
                 ),
         )
@@ -1198,18 +1218,20 @@ private fun PreviewRing(minutes: Int, soft: Boolean) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
-            .background(Color.White.copy(alpha = 0.6f))
+            .background(SurfaceElevated.copy(alpha = 0.6f))
             .padding(vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Spacer(Modifier.width(20.dp))
         Box(modifier = Modifier.size(112.dp), contentAlignment = Alignment.Center) {
+            val previewTrackColor = Lavender.copy(alpha = 0.14f)
+            val previewPalette = listOf(CalmMint, CalmSky, LavenderSoft, Lavender)
             Canvas(Modifier.size(112.dp)) {
                 val stroke = ringStroke.toPx()
                 val inset = stroke / 2
                 val arcSize = Size(size.width - stroke, size.height - stroke)
                 drawArc(
-                    color = Lavender.copy(alpha = 0.14f),
+                    color = previewTrackColor,
                     startAngle = -90f,
                     sweepAngle = 360f,
                     useCenter = false,
@@ -1218,7 +1240,7 @@ private fun PreviewRing(minutes: Int, soft: Boolean) {
                     style = Stroke(stroke),
                 )
                 drawArc(
-                    brush = Brush.sweepGradient(listOf(CalmMint, CalmSky, LavenderSoft, Lavender)),
+                    brush = Brush.sweepGradient(previewPalette),
                     startAngle = -90f,
                     sweepAngle = 360f * sweep,
                     useCenter = false,

@@ -27,6 +27,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.pacefuly.core.designsystem.PurpleBackground
 import com.example.pacefuly.core.designsystem.SurfaceBackground
+import com.example.pacefuly.core.designsystem.ThemeStore
 import com.example.pacefuly.core.session.SessionStore
 import com.example.pacefuly.feature.auth.LoginScreen
 import com.example.pacefuly.feature.auth.RegisterScreen
@@ -183,27 +184,32 @@ fun PacefulyApp(
                                 },
                             )
 
-                            HomeTab.Profile -> ProfileScreen(
-                                displayName = SessionStore.displayName().orEmpty(),
-                                onSignOut = {
-                                    SessionStore.signOut()
-                                    selectedTab = HomeTab.Home
-                                    navController.navigate(Routes.SPLASH) {
-                                        popUpTo(Routes.HOME) { inclusive = true }
-                                    }
-                                },
-                                onDeleteAccount = {
-                                    VaultStore.clear()
-                                    CompanionStore.clear()
-                                    CustomAvatarStore.clear()
-                                    TaskPlanStore.clear()
-                                    SessionStore.signOut()
-                                    selectedTab = HomeTab.Home
-                                    navController.navigate(Routes.SPLASH) {
-                                        popUpTo(Routes.HOME) { inclusive = true }
-                                    }
-                                },
-                            )
+                            HomeTab.Profile -> {
+                                val darkMode by ThemeStore.isDarkMode.collectAsStateWithLifecycle()
+                                ProfileScreen(
+                                    displayName = SessionStore.displayName().orEmpty(),
+                                    darkMode = darkMode,
+                                    onToggleDarkMode = ThemeStore::toggle,
+                                    onSignOut = {
+                                        SessionStore.signOut()
+                                        selectedTab = HomeTab.Home
+                                        navController.navigate(Routes.SPLASH) {
+                                            popUpTo(Routes.HOME) { inclusive = true }
+                                        }
+                                    },
+                                    onDeleteAccount = {
+                                        VaultStore.clear()
+                                        CompanionStore.clear()
+                                        CustomAvatarStore.clear()
+                                        TaskPlanStore.clear()
+                                        SessionStore.signOut()
+                                        selectedTab = HomeTab.Home
+                                        navController.navigate(Routes.SPLASH) {
+                                            popUpTo(Routes.HOME) { inclusive = true }
+                                        }
+                                    },
+                                )
+                            }
                         }
                     }
                 }

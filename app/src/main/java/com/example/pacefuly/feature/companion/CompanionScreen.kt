@@ -73,6 +73,8 @@ import com.example.pacefuly.core.designsystem.CardPeach
 import com.example.pacefuly.core.designsystem.CompanionBubbleUser
 import com.example.pacefuly.core.designsystem.CompanionText
 import com.example.pacefuly.core.designsystem.Coral
+import com.example.pacefuly.core.designsystem.ErrorBackground
+import com.example.pacefuly.core.designsystem.ErrorText
 import com.example.pacefuly.core.designsystem.FieldBackground
 import com.example.pacefuly.core.designsystem.Ink
 import com.example.pacefuly.core.designsystem.Lavender
@@ -608,13 +610,13 @@ private fun AvatarGeneratorDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFFFFE8E8))
+                            .background(ErrorBackground)
                             .padding(12.dp),
                     ) {
                         Text(
                             text = error,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF9B2C2C),
+                            color = ErrorText,
                         )
                     }
                 }
@@ -797,14 +799,14 @@ private fun ErrorBanner(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFFFFE8E8))
+            .background(ErrorBackground)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = message,
             style = MaterialTheme.typography.bodySmall,
-            color = Color(0xFF9B2C2C),
+            color = ErrorText,
             modifier = Modifier.weight(1f),
         )
         if (canRetry) {

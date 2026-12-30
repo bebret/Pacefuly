@@ -51,6 +51,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pacefuly.R
 import com.example.pacefuly.core.designsystem.BackArrowIcon
 import com.example.pacefuly.core.designsystem.CardBlue
+import com.example.pacefuly.core.designsystem.ErrorBackground
+import com.example.pacefuly.core.designsystem.ErrorText
 import com.example.pacefuly.core.designsystem.FieldBackground
 import com.example.pacefuly.core.designsystem.Ink
 import com.example.pacefuly.core.designsystem.Lavender
@@ -291,13 +293,13 @@ fun TaskBreakerInputScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFFFFE8E8))
+                    .background(ErrorBackground)
                     .padding(14.dp),
             ) {
                 Text(
                     text = state.error.orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF9B2C2C),
+                    color = ErrorText,
                 )
             }
         }

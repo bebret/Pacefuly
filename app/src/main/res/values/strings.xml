@@ -210,6 +210,11 @@
     <string name="empathy_breakdown_subtitle">Buka AI Task Breaker, pecah jadi langkah kecil</string>
     <string name="empathy_later">Nanti saja</string>
     <string name="empathy_manual_note">Versi ini masih manual — kamu sendiri yang memberi tahu saat merasa kewalahan. Deteksi lembut lewat kamera (on-device, opt-in) menyusul di tahap berikutnya.</string>
+    <string name="profile_appearance_title">Tampilan</string>
+    <string name="profile_dark_mode">Mode Gelap</string>
+    <string name="profile_dark_mode_on">Aktif — lebih lembut untuk mata di cahaya redup.</string>
+    <string name="profile_dark_mode_off">Nonaktif — tampilan terang lembut.</string>
+    <string name="cd_toggle_dark_mode">Ganti mode gelap atau terang</string>
     <string name="cd_companion_avatar">Avatar %1$s</string>
     <string name="cd_send_message">Kirim pesan</string>
 </resources>

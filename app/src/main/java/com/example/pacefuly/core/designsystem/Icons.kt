@@ -319,3 +319,45 @@ fun AppleGlyph(tint: Color, modifier: Modifier = Modifier) {
         drawPath(leaf, color = tint)
     }
 }
+
+@Composable
+fun MoonIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(22.dp)) {
+        val w = size.width
+        val h = size.height
+        val moon = Path().apply {
+            moveTo(w * 0.62f, h * 0.1f)
+            cubicTo(w * 0.28f, h * 0.16f, w * 0.16f, h * 0.62f, w * 0.44f, h * 0.86f)
+            cubicTo(w * 0.6f, h * 0.98f, w * 0.78f, h * 0.9f, w * 0.86f, h * 0.82f)
+            cubicTo(w * 0.5f, h * 0.78f, w * 0.4f, h * 0.32f, w * 0.62f, h * 0.1f)
+            close()
+        }
+        drawPath(moon, color = tint)
+    }
+}
+
+@Composable
+fun SunIcon(tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(22.dp)) {
+        val w = size.width
+        val h = size.height
+        val cx = w * 0.5f
+        val cy = h * 0.5f
+        drawCircle(color = tint, radius = w * 0.21f, center = Offset(cx, cy))
+        val inner = w * 0.31f
+        val outer = w * 0.45f
+        val strokeWidth = w * 0.09f
+        for (i in 0 until 8) {
+            val angle = i * 45.0 * Math.PI / 180.0
+            val cos = kotlin.math.cos(angle).toFloat()
+            val sin = kotlin.math.sin(angle).toFloat()
+            drawLine(
+                color = tint,
+                start = Offset(cx + inner * cos, cy + inner * sin),
+                end = Offset(cx + outer * cos, cy + outer * sin),
+                strokeWidth = strokeWidth,
+                cap = StrokeCap.Round,
+            )
+        }
+    }
+}

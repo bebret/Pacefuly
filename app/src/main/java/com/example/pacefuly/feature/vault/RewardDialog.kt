@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +37,7 @@ import com.example.pacefuly.core.designsystem.Lavender
 import com.example.pacefuly.core.designsystem.LavenderSoft
 import com.example.pacefuly.core.designsystem.Muted
 import com.example.pacefuly.core.designsystem.PrimaryButton
+import com.example.pacefuly.core.designsystem.SurfaceElevated
 import com.example.pacefuly.feature.vault.data.RewardResult
 import com.example.pacefuly.feature.vault.data.RewardSource
 import com.example.pacefuly.feature.vault.data.VaultRules
@@ -70,7 +70,7 @@ fun RewardDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 28.dp)
                 .clip(RoundedCornerShape(30.dp))
-                .background(Color.White)
+                .background(SurfaceElevated)
                 .padding(horizontal = 22.dp, vertical = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -141,7 +141,7 @@ fun RewardDialog(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.7f)),
+                            .background(SurfaceElevated.copy(alpha = 0.7f)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(text = item.emoji, fontSize = 22.sp)
