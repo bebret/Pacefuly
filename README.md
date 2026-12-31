@@ -10,9 +10,9 @@ Dokumen lengkap proyek: [`pacefuly-project.md`](./pacefuly-project.md).
 
 ## Fitur saat ini
 
-- Splash, Login, Register, dan profil (sesi lokal di perangkat)
+- Splash, onboarding, Login, Register, dan profil (akun & sesi tersimpan lokal di perangkat)
 - **AI Task Breaker** — pecah tugas jadi micro-step, input teks & suara, pecah sub-langkah
-- **Focus Room** — timer 15/25/50/kustom berbasis timestamp, animasi lembut, getaran halus, ambient sound offline (hujan, angin, kafe)
+- **Focus Room** — timer 15/25/50/kustom berbasis timestamp, tetap jalan di background (foreground service + notifikasi tenang), animasi lembut, getaran halus, ambient sound offline (hujan, angin, kafe)
 - **Dopamine Vault** — XP, level, koleksi item, no-shame system & welcome back
 - **AI Companion** — chat streaming, avatar preset, generator avatar kustom
 - **Freemium + Play Billing** — paket Free vs Premium, masa coba gratis 7 hari, langganan bulanan lewat Google Play Billing

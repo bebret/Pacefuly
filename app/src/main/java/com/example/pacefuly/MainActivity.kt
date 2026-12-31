@@ -18,6 +18,7 @@ import com.example.pacefuly.core.session.SessionStore
 import com.example.pacefuly.feature.auth.data.AuthStore
 import com.example.pacefuly.feature.companion.data.CompanionStore
 import com.example.pacefuly.feature.companion.data.CustomAvatarStore
+import com.example.pacefuly.feature.focus.data.FocusTimerStore
 import com.example.pacefuly.feature.premium.data.PremiumBilling
 import com.example.pacefuly.feature.premium.data.PremiumStore
 import com.example.pacefuly.feature.taskbreaker.data.TaskPlanStore
@@ -35,6 +36,7 @@ class MainActivity : ComponentActivity() {
         CompanionStore.init(this)
         CustomAvatarStore.init(this)
         TaskPlanStore.init(this)
+        FocusTimerStore.init(this)
         PremiumStore.init(this)
         PremiumBilling.init(this)
         VaultStore.openApp()

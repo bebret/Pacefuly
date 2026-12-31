@@ -1,9 +1,12 @@
 package com.example.pacefuly.feature.focus
 
+import android.app.Application
 import android.os.SystemClock
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pacefuly.core.session.SessionStore
+import com.example.pacefuly.feature.focus.data.FocusTimerStore
+import com.example.pacefuly.feature.focus.data.SavedFocusSession
 import com.example.pacefuly.feature.vault.data.RewardSource
 import com.example.pacefuly.feature.vault.data.VaultStore
 import kotlinx.coroutines.Job
@@ -22,7 +25,7 @@ sealed interface FocusEffect {
     data object SessionComplete : FocusEffect
 }
 
-class FocusViewModel : ViewModel() {
+class FocusViewModel(application: Application) : AndroidViewModel(application) {
 
     // Preferensi ramah sensorik: getaran saat sesi selesai mati secara default.
     private val _uiState = MutableStateFlow(
@@ -40,6 +43,10 @@ class FocusViewModel : ViewModel() {
     // Timer berbasis timestamp: tetap akurat walau layar mati atau app di background.
     private var anchorRemainingMillis = 0L
     private var anchorAtElapsed = 0L
+
+    init {
+        restoreSavedSession()
+    }
 
     fun onEvent(event: FocusEvent) {
         when (event) {
@@ -109,14 +116,15 @@ class FocusViewModel : ViewModel() {
                 hasInteracted = true,
             )
         }
-        runTimer(seconds)
-        syncAmbient()
+        beginRunning(seconds)
     }
 
     private fun pause() {
         if (_uiState.value.phase != FocusPhase.Running) return
         pauseTimer()
         _uiState.update { it.copy(phase = FocusPhase.Paused) }
+        persistPaused()
+        FocusTimerService.stop(getApplication<Application>())
         ambientPlayer.setSound(viewModelScope, AmbientSound.None)
     }
 
@@ -125,13 +133,14 @@ class FocusViewModel : ViewModel() {
         val remaining = _uiState.value.remainingSeconds
         if (remaining <= 0) return
         _uiState.update { it.copy(phase = FocusPhase.Running) }
-        runTimer(remaining)
-        syncAmbient()
+        beginRunning(remaining)
     }
 
     private fun reset() {
         pauseTimer()
         ambientPlayer.setSound(viewModelScope, AmbientSound.None)
+        FocusTimerStore.clear()
+        FocusTimerService.stop(getApplication<Application>())
         val state = _uiState.value
         val seconds = state.selectedMinutes * 60
         _uiState.update {
@@ -149,6 +158,18 @@ class FocusViewModel : ViewModel() {
     private fun toSetup() {
         reset()
         _uiState.update { it.copy(ambient = AmbientSound.None, hasInteracted = true) }
+    }
+
+    private fun beginRunning(seconds: Int) {
+        val endAtMillis = System.currentTimeMillis() + seconds * 1000L
+        persistRunning(endAtMillis)
+        FocusTimerService.start(
+            context = getApplication<Application>(),
+            endAtMillis = endAtMillis,
+            minutes = _uiState.value.totalSeconds / 60,
+        )
+        runTimer(seconds)
+        syncAmbient()
     }
 
     private fun syncAmbient() {
@@ -195,9 +216,11 @@ class FocusViewModel : ViewModel() {
         timerJob = null
     }
 
-    private fun complete() {
+    private fun complete(notifyEffect: Boolean = true) {
         timerJob = null
         ambientPlayer.setSound(viewModelScope, AmbientSound.None)
+        FocusTimerStore.clear()
+        FocusTimerService.stop(getApplication<Application>())
         val reward = VaultStore.award(RewardSource.FocusSession)
         _uiState.update {
             it.copy(
@@ -209,7 +232,86 @@ class FocusViewModel : ViewModel() {
                 reward = reward,
             )
         }
-        _effects.trySend(FocusEffect.SessionComplete)
+        if (notifyEffect) _effects.trySend(FocusEffect.SessionComplete)
+    }
+
+    private fun persistRunning(endAtMillis: Long) {
+        persist(phase = FocusPhase.Running.name, endAtMillis = endAtMillis)
+    }
+
+    private fun persistPaused() {
+        persist(phase = FocusPhase.Paused.name, endAtMillis = 0L)
+    }
+
+    private fun persist(phase: String, endAtMillis: Long) {
+        val state = _uiState.value
+        FocusTimerStore.save(
+            SavedFocusSession(
+                phase = phase,
+                duration = state.duration.name,
+                customMinutes = state.customMinutes,
+                totalSeconds = state.totalSeconds,
+                remainingSeconds = state.remainingSeconds,
+                endAtMillis = endAtMillis,
+                ambient = state.ambient.name,
+                softAnimations = state.softAnimations,
+                hapticOnEnd = state.hapticOnEnd,
+                cyclesCompleted = state.cyclesCompleted,
+                completedMinutes = state.completedMinutes,
+                hasInteracted = state.hasInteracted,
+            ),
+        )
+    }
+
+    /**
+     * Pulihkan sesi yang tersimpan setelah proses mati. Sesi yang ternyata
+     * sudah selesai saat app tidak dibuka langsung dituntaskan + diberi hadiah.
+     */
+    private fun restoreSavedSession() {
+        val saved = FocusTimerStore.load() ?: return
+        val phase = runCatching { FocusPhase.valueOf(saved.phase) }
+            .getOrDefault(FocusPhase.Setup)
+        val base = FocusUiState(
+            duration = runCatching { FocusDuration.valueOf(saved.duration) }
+                .getOrDefault(FocusDuration.Classic),
+            customMinutes = saved.customMinutes,
+            totalSeconds = saved.totalSeconds,
+            remainingSeconds = saved.remainingSeconds,
+            ambient = runCatching { AmbientSound.valueOf(saved.ambient) }
+                .getOrDefault(AmbientSound.None),
+            softAnimations = saved.softAnimations,
+            hapticOnEnd = saved.hapticOnEnd,
+            cyclesCompleted = saved.cyclesCompleted,
+            completedMinutes = saved.completedMinutes,
+            hasInteracted = saved.hasInteracted,
+        )
+
+        when (phase) {
+            FocusPhase.Running -> {
+                val remainingMillis = saved.endAtMillis - System.currentTimeMillis()
+                if (remainingMillis > 0L) {
+                    val remaining = ((remainingMillis + 999L) / 1000L).toInt()
+                    _uiState.value = base.copy(
+                        phase = FocusPhase.Running,
+                        remainingSeconds = remaining,
+                    )
+                    FocusTimerService.start(
+                        context = getApplication<Application>(),
+                        endAtMillis = saved.endAtMillis,
+                        minutes = saved.totalSeconds / 60,
+                    )
+                    runTimer(remaining)
+                    syncAmbient()
+                } else {
+                    _uiState.value = base
+                    complete(notifyEffect = false)
+                }
+            }
+
+            FocusPhase.Paused -> _uiState.value = base.copy(phase = FocusPhase.Paused)
+
+            else -> FocusTimerStore.clear()
+        }
     }
 
     override fun onCleared() {

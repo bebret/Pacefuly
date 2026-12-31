@@ -10,13 +10,13 @@ Status per 30 Des 2026. Urutan mengikuti prioritas: fungsional → integrasi →
   - [x] Alur lupa password — dialog reset lokal di layar Login (email + password baru), mengganti hash akun di perangkat.
   - [x] Simpan & pakai pilihan "ramah sensorik" dari layar Register — tersimpan di `SessionStore`, dipakai sebagai default Focus Room (getaran sesi selesai mati) dan indikator mengetik Companion tanpa animasi berkedip.
   - [ ] Ganti `SessionStore` (SharedPreferences biasa) ke DataStore terenkripsi / EncryptedSharedPreferences.
-- [ ] **Focus timer aman di background** — tambah foreground service + notifikasi (tipe `mediaPlayback`/timer), pulihkan state timer setelah proses mati. Saat ini timer hanya berbasis timestamp di `FocusViewModel`.
+- [x] **Focus timer aman di background** — `FocusTimerService` (foreground service tipe `specialUse` + notifikasi tenang tanpa suara dengan chronometer) berjalan selama sesi; `FocusTimerStore` menyimpan sesi Running/Paused; `FocusViewModel` memulihkan timer setelah proses mati dari `endAtMillis` (sesi yang selesai saat app ditutup langsung dituntaskan + diberi reward). Izin `POST_NOTIFICATIONS` diminta saat mulai; pause/reset/complete menghentikan service.
 - [ ] **Empathy AI** — implementasi on-device:
   - [ ] CameraX + MediaPipe Face Landmarker, frame rate rendah.
   - [ ] Layar consent opt-in eksplisit; tidak ada frame yang diunggah/disimpan.
   - [ ] Sinyal tegang → tawarkan istirahat 5 menit atau pecah tugas lagi.
   - [ ] Disclaimer non-medis.
-- [ ] **Onboarding** — layar awal termasuk opsi ramah sensorik (sesuai kebutuhan fungsional).
+- [x] **Onboarding** — `OnboardingScreen` tampil sekali sebelum Splash/Beranda: maskot, ringkasan 3 fitur, dan opsi ramah sensorik yang langsung tersimpan ke `SessionStore` (flag `onboarding_seen`).
 - [x] **Dark mode** — `ThemeStore` + `DarkPacefulyPalette` di `Color.kt`, `PacefulyTheme(darkTheme)`, system bar ikut tema, dan toggle di Profil.
 - [ ] **Shared Desk** (Tahap 3) — ruang 2D kehadiran tanpa kamera/suara/chat.
 - [x] **Freemium + Play Billing** (Tahap 3) — paket Free vs Premium (kuota AI Task Breaker 5 aksi/hari, Companion 20 pesan/hari, avatar kustom 1, Empathy AI terkunci), masa coba gratis 7 hari, langganan bulanan via Google Play Billing (`PremiumStore`, `PremiumBilling`, layar Premium, kartu di Beranda & Profil). Sisa integrasi: daftarkan produk langganan di Play Console (lihat bagian 3).
@@ -42,7 +42,7 @@ Repo backend: [bebret/AI-Task-Breaker](https://github.com/bebret/AI-Task-Breaker
 - [ ] Tautan/opsi hapus akun (in-app sudah ada; tambahkan tautan web jika diperlukan).
 - [ ] Deklarasi konten AI generatif.
 - [ ] Deklarasi aplikasi kesehatan/kesejahteraan mental + disclaimer.
-- [ ] Justifikasi izin sensitif: kamera (saat Empathy AI aktif), `RECORD_AUDIO` (sudah ada), tipe foreground service, alarm tepat waktu bila dipakai.
+- [ ] Justifikasi izin sensitif: kamera (saat Empathy AI aktif), `RECORD_AUDIO` (sudah ada), tipe foreground service (`specialUse` untuk `FocusTimerService`, perlu penjelasan di Play Console), `POST_NOTIFICATIONS`, alarm tepat waktu bila dipakai.
 - [ ] Dukungan predictive back (`android:enableOnBackInvokedCallback`), hindari `onBackPressed`.
 - [ ] Aset toko: ikon launcher final (sekarang masih bawaan template), feature graphic, screenshot, deskripsi, kategori.
 - [ ] Closed testing 12 tester selama 14 hari (untuk akun Google Play personal baru) — mulai rekrut seawal mungkin.

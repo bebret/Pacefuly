@@ -3,6 +3,18 @@
     <string name="app_name">Pacefuly</string>
 
     <string name="splash_tagline">Teman produktivitas yang mengerti ritme mu.</string>
+
+    <string name="onboarding_title">Selamat datang di Pacefuly</string>
+    <string name="onboarding_subtitle">Teman produktivitas yang mengerti ritme-mu. Pecah tugas jadi langkah kecil, fokus pelan-pelan, dan rayakan progres tanpa hukuman.</string>
+    <string name="onboarding_feature_break_title">Pecah tugas jadi langkah kecil</string>
+    <string name="onboarding_feature_break_sub">AI Task Breaker</string>
+    <string name="onboarding_feature_focus_title">Fokus dengan timer yang lembut</string>
+    <string name="onboarding_feature_focus_sub">Focus Room</string>
+    <string name="onboarding_feature_vault_title">Rayakan progres tanpa hukuman</string>
+    <string name="onboarding_feature_vault_sub">Dopamine Vault</string>
+    <string name="onboarding_sensory_title">Pengaturan ramah sensorik</string>
+    <string name="onboarding_sensory_sub">Animasi lebih pelan dan getaran dimatikan. Bisa diubah lagi saat mendaftar.</string>
+    <string name="onboarding_start">Mulai</string>
     <string name="action_sign_in">Masuk</string>
     <string name="action_sign_up">Daftar Akun Baru</string>
 
@@ -112,6 +124,11 @@
     <string name="focus_phase_paused">Dijeda</string>
     <string name="focus_phase_ready">Siap dimulai</string>
     <string name="focus_ready_hint">Timer tetap berjalan walau layar mati.</string>
+    <string name="focus_notification_channel">Timer Fokus</string>
+    <string name="focus_notification_channel_desc">Notifikasi tenang saat sesi fokus berjalan.</string>
+    <string name="focus_notification_title">Sedang fokus</string>
+    <string name="focus_notification_text">Sesi %1$d menit tetap berjalan walau layar mati.</string>
+    <string name="focus_notification_text_generic">Timer fokus tetap berjalan walau layar mati.</string>
     <string name="focus_soft_animations">Animasi lembut</string>
     <string name="focus_soft_animations_desc">Napas warna yang pelan di lingkaran fokus</string>
     <string name="focus_haptic">Getaran halus saat selesai</string>

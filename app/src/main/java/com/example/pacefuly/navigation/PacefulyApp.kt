@@ -39,6 +39,7 @@ import com.example.pacefuly.feature.empathy.EmpathyScreen
 import com.example.pacefuly.feature.focus.FocusScreen
 import com.example.pacefuly.feature.focus.FocusShortcut
 import com.example.pacefuly.feature.home.HomeScreen
+import com.example.pacefuly.feature.onboarding.OnboardingScreen
 import com.example.pacefuly.feature.premium.PremiumScreen
 import com.example.pacefuly.feature.premium.data.PremiumRules
 import com.example.pacefuly.feature.premium.data.PremiumStore
@@ -53,6 +54,7 @@ import com.example.pacefuly.feature.vault.data.RewardResult
 import com.example.pacefuly.feature.vault.data.VaultStore
 
 object Routes {
+    const val ONBOARDING = "onboarding"
     const val SPLASH = "splash"
     const val LOGIN = "login"
     const val REGISTER = "register"
@@ -72,7 +74,11 @@ fun PacefulyApp(
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.Home) }
     val startDestination = remember {
-        if (SessionStore.isSignedIn()) Routes.HOME else Routes.SPLASH
+        when {
+            !SessionStore.onboardingSeen() -> Routes.ONBOARDING
+            SessionStore.isSignedIn() -> Routes.HOME
+            else -> Routes.SPLASH
+        }
     }
 
     NavHost(
@@ -84,6 +90,19 @@ fun PacefulyApp(
         popEnterTransition = pacefulyPopEnterTransition,
         popExitTransition = pacefulyPopExitTransition,
     ) {
+        composable(Routes.ONBOARDING) {
+            OnboardingScreen(
+                onStart = { sensoryFriendly ->
+                    SessionStore.setSensoryFriendly(sensoryFriendly)
+                    SessionStore.markOnboardingSeen()
+                    val next = if (SessionStore.isSignedIn()) Routes.HOME else Routes.SPLASH
+                    navController.navigate(next) {
+                        popUpTo(Routes.ONBOARDING) { inclusive = true }
+                    }
+                },
+            )
+        }
+
         composable(Routes.SPLASH) {
             Box(
                 Modifier

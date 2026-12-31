@@ -34,7 +34,8 @@ pekerjaan berikutnya: [`TODO.md`](./TODO.md).
   `Event`; data di `feature/<nama>/data/`.
 - Store lokal: `object` singleton + `SharedPreferences` + `StateFlow`, di-`init`
   di `MainActivity` (`ThemeStore`, `SessionStore`, `AuthStore`, `VaultStore`,
-  `PremiumStore`, `CompanionStore`, `CustomAvatarStore`, `TaskPlanStore`).
+  `PremiumStore`, `CompanionStore`, `CustomAvatarStore`, `TaskPlanStore`,
+  `FocusTimerStore`).
 - Gaya UI: warna dari `core/designsystem` (`Ink`, `Muted`, `Lavender`,
   `CardBlue`, `CardPeach`, `FieldBackground`, `SurfaceElevated`, ...), kartu
   sudut 22dp, tombol `PrimaryButton`/`SecondaryButton`, teks bahasa Indonesia.
@@ -76,6 +77,18 @@ pekerjaan berikutnya: [`TODO.md`](./TODO.md).
   `SessionStore.sensoryFriendly()` (default `true`); dipakai untuk default
   Focus Room (`hapticOnEnd = !sensoryFriendly`) dan indikator mengetik
   Companion tanpa animasi berkedip.
+- **Onboarding** (`feature/onboarding`) — layar sambutan sekali tampil sebelum
+  Splash/Beranda (flag `SessionStore.onboardingSeen()` / `markOnboardingSeen`),
+  berisi maskot, ringkasan fitur, dan opsi ramah sensorik yang langsung
+  tersimpan lewat `SessionStore.setSensoryFriendly()`.
+- **Focus timer di background** (`feature/focus`) — `FocusTimerService`
+  foreground service tipe `specialUse` (`FOREGROUND_SERVICE`,
+  `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`) dengan notifikasi
+  senyap + chronometer countdown; `FocusTimerStore` (`pacefuly_focus`) menyimpan
+  sesi Running/Paused di `endAtMillis`. `FocusViewModel` jadi `AndroidViewModel`
+  dan memulihkan sesi saat dibuat (sisa waktu dihitung dari jam dinding; sesi
+  yang sudah habis saat app mati langsung `complete()` + reward). Izin
+  notifikasi diminta dari `FocusScreen` saat Start/Resume.
 - **Beranda dirapikan** — background `bg_watercolor` full-screen
   (`ContentScale.Crop`), header + bintang, grid menu 2×2 (`MenuTile`), kartu
   afirmasi pakai `Row` (teks kiri, pohon kanan, tidak saling menimpa).
@@ -92,11 +105,14 @@ pekerjaan berikutnya: [`TODO.md`](./TODO.md).
 - Ramah sensorik: default getaran Focus mati; register dengan opsi dimatikan →
   `sensory_friendly=false` dan getaran jadi default on.
 - Beranda: grid menu, tile navigasi, kartu afirmasi tidak overlap.
+- Onboarding: tampil sekali saat pertama buka, opsi ramah sensorik tersimpan.
+- Focus timer: service foreground + notifikasi muncul saat mulai; pause
+  menghentikan service; force-stop lalu buka app memulihkan sesi Running
+  (sisa waktu dari `endAtMillis`); sesi yang habis saat app mati langsung
+  selesai + reward dan `pacefuly_focus` dibersihkan.
 
 ## Berikutnya (lihat TODO.md untuk detail)
 
-- Focus timer aman di background (foreground service + notifikasi).
-- Onboarding awal (termasuk opsi ramah sensorik).
 - Empathy AI on-device (CameraX + MediaPipe, opt-in, tanpa simpan frame).
 - Shared Desk, deploy backend HTTPS + URL produksi, rate limit server,
   moderasi & alur krisis.

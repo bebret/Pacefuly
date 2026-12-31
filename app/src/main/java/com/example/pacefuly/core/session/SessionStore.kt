@@ -14,6 +14,7 @@ object SessionStore {
     private const val KEY_SIGNED_IN = "signed_in"
     private const val KEY_DISPLAY_NAME = "display_name"
     private const val KEY_SENSORY_FRIENDLY = "sensory_friendly"
+    private const val KEY_ONBOARDING_SEEN = "onboarding_seen"
 
     private var prefs: SharedPreferences? = null
 
@@ -29,6 +30,16 @@ object SessionStore {
 
     /** Pilihan "ramah sensorik" dari layar Register; default aktif. */
     fun sensoryFriendly(): Boolean = prefs?.getBoolean(KEY_SENSORY_FRIENDLY, true) ?: true
+
+    fun setSensoryFriendly(value: Boolean) {
+        prefs?.edit { putBoolean(KEY_SENSORY_FRIENDLY, value) }
+    }
+
+    fun onboardingSeen(): Boolean = prefs?.getBoolean(KEY_ONBOARDING_SEEN, false) ?: false
+
+    fun markOnboardingSeen() {
+        prefs?.edit { putBoolean(KEY_ONBOARDING_SEEN, true) }
+    }
 
     fun signIn(displayName: String? = null, sensoryFriendly: Boolean? = null) {
         prefs?.edit {
