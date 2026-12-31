@@ -49,7 +49,7 @@ Repo backend: [bebret/AI-Task-Breaker](https://github.com/bebret/AI-Task-Breaker
 
 ## 4. Kualitas & repositori
 
-- [ ] Unit test untuk `TaskBreakerViewModel` dan `FocusViewModel` (JUnit, MockK, Turbine).
+- [x] Unit test `TaskBreakerViewModel` & `FocusViewModel` (JUnit + MockK + Turbine + kotlinx-coroutines-test): `TaskBreakerViewModelTest` (9) dan `FocusViewModelTest` (9) — total 36 test lolos. `FocusViewModel` sekarang menerima `FocusSessionStore` & `FocusTimerController` (implementasi aslinya tetap default) supaya bisa diuji.
 - [x] GitHub Actions CI: `.github/workflows/ci.yml` menjalankan `./gradlew testDebugUnitTest lintDebug assembleDebug` (JDK 21 + Android SDK, upload laporan test).
 - [x] Keep rules R8 untuk build release (`app/src/main/keepRules/rules.keep`): aturan kotlinx.serialization + Retrofit/OkHttp; `assembleRelease` lolos.
 - [ ] Review `EmpathyScreen` copy saat fitur kamera sudah ada (sekarang menulis "versi ini masih manual").

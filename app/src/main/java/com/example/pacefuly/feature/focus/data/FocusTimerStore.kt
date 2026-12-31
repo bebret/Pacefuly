@@ -24,11 +24,18 @@ data class SavedFocusSession(
     val hasInteracted: Boolean,
 )
 
+/** Kontrak penyimpanan sesi fokus aktif (bisa diganti fake saat unit test). */
+interface FocusSessionStore {
+    fun load(): SavedFocusSession?
+    fun save(session: SavedFocusSession)
+    fun clear()
+}
+
 /**
  * Menyimpan sesi fokus yang aktif (Running/Paused) di SharedPreferences supaya
  * timer bisa dipulihkan saat proses aplikasi dimatikan sistem.
  */
-object FocusTimerStore {
+object FocusTimerStore : FocusSessionStore {
 
     private const val PREFS = "pacefuly_focus"
     private const val KEY_SESSION = "active_session"
@@ -42,17 +49,17 @@ object FocusTimerStore {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     }
 
-    fun load(): SavedFocusSession? {
+    override fun load(): SavedFocusSession? {
         val raw = prefs?.getString(KEY_SESSION, null) ?: return null
         if (raw.isBlank()) return null
         return runCatching { json.decodeFromString<SavedFocusSession>(raw) }.getOrNull()
     }
 
-    fun save(session: SavedFocusSession) {
+    override fun save(session: SavedFocusSession) {
         prefs?.edit { putString(KEY_SESSION, json.encodeToString(session)) }
     }
 
-    fun clear() {
+    override fun clear() {
         prefs?.edit { remove(KEY_SESSION) }
     }
 }

@@ -5,6 +5,7 @@ import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pacefuly.core.session.SessionStore
+import com.example.pacefuly.feature.focus.data.FocusSessionStore
 import com.example.pacefuly.feature.focus.data.FocusTimerStore
 import com.example.pacefuly.feature.focus.data.SavedFocusSession
 import com.example.pacefuly.feature.vault.data.RewardSource
@@ -25,7 +26,11 @@ sealed interface FocusEffect {
     data object SessionComplete : FocusEffect
 }
 
-class FocusViewModel(application: Application) : AndroidViewModel(application) {
+class FocusViewModel @JvmOverloads constructor(
+    application: Application,
+    private val sessionStore: FocusSessionStore = FocusTimerStore,
+    private val timerController: FocusTimerController = AndroidFocusTimerController(application),
+) : AndroidViewModel(application) {
 
     // Preferensi ramah sensorik: getaran saat sesi selesai mati secara default.
     private val _uiState = MutableStateFlow(
@@ -124,7 +129,7 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
         pauseTimer()
         _uiState.update { it.copy(phase = FocusPhase.Paused) }
         persistPaused()
-        FocusTimerService.stop(getApplication<Application>())
+        timerController.stop()
         ambientPlayer.setSound(viewModelScope, AmbientSound.None)
     }
 
@@ -139,8 +144,8 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
     private fun reset() {
         pauseTimer()
         ambientPlayer.setSound(viewModelScope, AmbientSound.None)
-        FocusTimerStore.clear()
-        FocusTimerService.stop(getApplication<Application>())
+        sessionStore.clear()
+        timerController.stop()
         val state = _uiState.value
         val seconds = state.selectedMinutes * 60
         _uiState.update {
@@ -163,11 +168,7 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
     private fun beginRunning(seconds: Int) {
         val endAtMillis = System.currentTimeMillis() + seconds * 1000L
         persistRunning(endAtMillis)
-        FocusTimerService.start(
-            context = getApplication<Application>(),
-            endAtMillis = endAtMillis,
-            minutes = _uiState.value.totalSeconds / 60,
-        )
+        timerController.start(endAtMillis = endAtMillis, minutes = _uiState.value.totalSeconds / 60)
         runTimer(seconds)
         syncAmbient()
     }
@@ -219,8 +220,8 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
     private fun complete(notifyEffect: Boolean = true) {
         timerJob = null
         ambientPlayer.setSound(viewModelScope, AmbientSound.None)
-        FocusTimerStore.clear()
-        FocusTimerService.stop(getApplication<Application>())
+        sessionStore.clear()
+        timerController.stop()
         val reward = VaultStore.award(RewardSource.FocusSession)
         _uiState.update {
             it.copy(
@@ -245,7 +246,7 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun persist(phase: String, endAtMillis: Long) {
         val state = _uiState.value
-        FocusTimerStore.save(
+        sessionStore.save(
             SavedFocusSession(
                 phase = phase,
                 duration = state.duration.name,
@@ -268,7 +269,7 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
      * sudah selesai saat app tidak dibuka langsung dituntaskan + diberi hadiah.
      */
     private fun restoreSavedSession() {
-        val saved = FocusTimerStore.load() ?: return
+        val saved = sessionStore.load() ?: return
         val phase = runCatching { FocusPhase.valueOf(saved.phase) }
             .getOrDefault(FocusPhase.Setup)
         val base = FocusUiState(
@@ -295,8 +296,7 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
                         phase = FocusPhase.Running,
                         remainingSeconds = remaining,
                     )
-                    FocusTimerService.start(
-                        context = getApplication<Application>(),
+                    timerController.start(
                         endAtMillis = saved.endAtMillis,
                         minutes = saved.totalSeconds / 60,
                     )

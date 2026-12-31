@@ -93,7 +93,11 @@ pekerjaan berikutnya: [`TODO.md`](./TODO.md).
   lalu di-fade gradient ke `PurpleBackground` (alpha 0.12 di dark mode), header +
   bintang (tombol 48dp buka Dopamine Vault), grid menu 2×2 (`MenuTile`), kartu
   afirmasi pakai `Row` dengan emblem hati di kanan (tanpa gambar pohon).
-- **Unit test**: `PremiumRulesTest`, `PasswordHasherTest`.
+- **Unit test** (36 test; JUnit + MockK + Turbine + coroutines-test):
+  `PremiumRulesTest`, `PasswordHasherTest`, `VaultRulesTest` (existing),
+  `TaskBreakerViewModelTest`, `FocusViewModelTest`. `FocusViewModel` menerima
+  `FocusSessionStore` & `FocusTimerController` (default implementasi asli)
+  supaya bisa diuji dengan fake; `testOptions.unitTests.isReturnDefaultValues = true`.
 
 ## Verifikasi yang sudah dilakukan (emulator)
 
@@ -107,6 +111,8 @@ pekerjaan berikutnya: [`TODO.md`](./TODO.md).
   `sensory_friendly=false` dan getaran jadi default on.
 - Beranda: grid menu, tile navigasi, kartu afirmasi tidak overlap.
 - Onboarding: tampil sekali saat pertama buka, opsi ramah sensorik tersimpan.
+- Unit test: `./gradlew testDebugUnitTest` → 36 test lolos (termasuk
+  TaskBreakerViewModel & FocusViewModel).
 - Focus timer: service foreground + notifikasi muncul saat mulai; pause
   menghentikan service; force-stop lalu buka app memulihkan sesi Running
   (sisa waktu dari `endAtMillis`); sesi yang habis saat app mati langsung
@@ -120,5 +126,5 @@ pekerjaan berikutnya: [`TODO.md`](./TODO.md).
 - Google Sign-In via Firebase + penyimpanan sesi terenkripsi.
 - Kesiapan Play Store: produk langganan di Play Console, `applicationId` final,
   signing, privacy policy, Data safety, content rating, aset toko, closed
-  testing; unit test TaskBreaker/Focus. CI (`.github/workflows/ci.yml`),
-  predictive back, dan keep rules R8 sudah ada.
+  testing. CI (`.github/workflows/ci.yml`), predictive back, keep rules R8, dan
+  unit test ViewModel sudah ada.
