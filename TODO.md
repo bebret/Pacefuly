@@ -1,4 +1,4 @@
-g# Daftar Pekerjaan Selanjutnya
+# Daftar Pekerjaan Selanjutnya
 
 Status per 30 Des 2026. Urutan mengikuti prioritas: fungsional → integrasi → rilis → kualitas.
 
@@ -43,13 +43,13 @@ Repo backend: [bebret/AI-Task-Breaker](https://github.com/bebret/AI-Task-Breaker
 - [ ] Deklarasi konten AI generatif.
 - [ ] Deklarasi aplikasi kesehatan/kesejahteraan mental + disclaimer.
 - [ ] Justifikasi izin sensitif: kamera (saat Empathy AI aktif), `RECORD_AUDIO` (sudah ada), tipe foreground service (`specialUse` untuk `FocusTimerService`, perlu penjelasan di Play Console), `POST_NOTIFICATIONS`, alarm tepat waktu bila dipakai.
-- [ ] Dukungan predictive back (`android:enableOnBackInvokedCallback`), hindari `onBackPressed`.
+- [x] Dukungan predictive back — `android:enableOnBackInvokedCallback="true"` di manifest; navigasi pakai Navigation Compose + `BackHandler`, tanpa `onBackPressed`.
 - [ ] Aset toko: ikon launcher final (sekarang masih bawaan template), feature graphic, screenshot, deskripsi, kategori.
 - [ ] Closed testing 12 tester selama 14 hari (untuk akun Google Play personal baru) — mulai rekrut seawal mungkin.
 
 ## 4. Kualitas & repositori
 
 - [ ] Unit test untuk `TaskBreakerViewModel` dan `FocusViewModel` (JUnit, MockK, Turbine).
-- [ ] GitHub Actions CI: `./gradlew testDebugUnitTest lintDebug assembleDebug`.
-- [ ] Cek keep rules R8 untuk build release (`app/src/main/keepRules/rules.keep`).
+- [x] GitHub Actions CI: `.github/workflows/ci.yml` menjalankan `./gradlew testDebugUnitTest lintDebug assembleDebug` (JDK 21 + Android SDK, upload laporan test).
+- [x] Keep rules R8 untuk build release (`app/src/main/keepRules/rules.keep`): aturan kotlinx.serialization + Retrofit/OkHttp; `assembleRelease` lolos.
 - [ ] Review `EmpathyScreen` copy saat fitur kamera sudah ada (sekarang menulis "versi ini masih manual").
