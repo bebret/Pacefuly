@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -25,10 +27,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,6 +51,7 @@ import com.example.pacefuly.core.designsystem.Lavender
 import com.example.pacefuly.core.designsystem.LavenderSoft
 import com.example.pacefuly.core.designsystem.Muted
 import com.example.pacefuly.core.designsystem.PacefulyTheme
+import com.example.pacefuly.core.designsystem.PurpleBackground
 import com.example.pacefuly.core.designsystem.StarIcon
 import com.example.pacefuly.core.designsystem.Track
 import com.example.pacefuly.feature.companion.AvatarPreset
@@ -84,105 +90,136 @@ fun HomeScreen(
     val trialDaysLeft = remember(premiumSnapshot) {
         PremiumRules.trialDaysLeft(premiumSnapshot)
     }
+    val openVaultLabel = stringResource(R.string.cd_open_vault)
 
     Box(modifier = modifier.fillMaxSize()) {
-        Image(
-            painter = painterResource(R.drawable.bg_watercolor),
-            contentDescription = null,
-            alpha = if (IsDarkTheme) 0.14f else 1f,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 29.dp),
+                .verticalScroll(rememberScrollState()),
         ) {
-            Spacer(Modifier.height(126.dp))
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Image(
+                    painter = painterResource(R.drawable.bg_watercolor),
+                    contentDescription = null,
+                    alpha = if (IsDarkTheme) 0.12f else 1f,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(620.dp)
+                        .align(Alignment.TopCenter),
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .offset(y = 440.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, PurpleBackground),
+                            ),
+                        ),
+                )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.home_greeting),
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = Ink,
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 29.dp),
+                ) {
+                    Spacer(Modifier.height(126.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.home_greeting),
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = Ink,
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = stringResource(R.string.home_prompt),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = Ink,
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .clickable(onClick = onOpenVault)
+                                .semantics { contentDescription = openVaultLabel },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            StarIcon(
+                                tint = AccentOrange,
+                                modifier = Modifier.size(34.dp),
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(28.dp))
+
+                    ActiveTaskCard(
+                        plan = activePlan,
+                        onResume = onResumeTask,
+                        onStartNew = onStartTask,
                     )
-                    Spacer(Modifier.height(6.dp))
+
+                    Spacer(Modifier.height(24.dp))
+
                     Text(
-                        text = stringResource(R.string.home_prompt),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Ink,
+                        text = stringResource(R.string.home_menu_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Muted,
                     )
+
+                    Spacer(Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        TaskBreakerTile(
+                            onClick = onStartTask,
+                            modifier = Modifier.weight(1f),
+                        )
+                        CompanionTile(
+                            avatar = companionAvatar,
+                            onClick = onOpenCompanion,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        VaultTile(
+                            level = level,
+                            onClick = onOpenVault,
+                            modifier = Modifier.weight(1f),
+                        )
+                        PremiumTile(
+                            tier = premiumTier,
+                            trialDaysLeft = trialDaysLeft,
+                            onClick = onOpenPremium,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    Spacer(Modifier.height(24.dp))
+
+                    AffirmationCard()
+
+                    Spacer(Modifier.height(36.dp))
                 }
-                Spacer(Modifier.width(12.dp))
-                StarIcon(
-                    tint = AccentOrange,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
             }
-
-            Spacer(Modifier.height(28.dp))
-
-            ActiveTaskCard(
-                plan = activePlan,
-                onResume = onResumeTask,
-                onStartNew = onStartTask,
-            )
-
-            Spacer(Modifier.height(24.dp))
-
-            Text(
-                text = stringResource(R.string.home_menu_label),
-                style = MaterialTheme.typography.labelMedium,
-                color = Muted,
-            )
-
-            Spacer(Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                TaskBreakerTile(
-                    onClick = onStartTask,
-                    modifier = Modifier.weight(1f),
-                )
-                CompanionTile(
-                    avatar = companionAvatar,
-                    onClick = onOpenCompanion,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                VaultTile(
-                    level = level,
-                    onClick = onOpenVault,
-                    modifier = Modifier.weight(1f),
-                )
-                PremiumTile(
-                    tier = premiumTier,
-                    trialDaysLeft = trialDaysLeft,
-                    onClick = onOpenPremium,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            Spacer(Modifier.height(24.dp))
-
-            AffirmationCard()
-
-            Spacer(Modifier.height(36.dp))
         }
     }
 }
@@ -443,7 +480,7 @@ private fun AffirmationCard(modifier: Modifier = Modifier) {
             .clip(RoundedCornerShape(22.dp))
             .background(CardPeach)
             .padding(20.dp),
-        verticalAlignment = Alignment.Bottom,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -451,10 +488,8 @@ private fun AffirmationCard(modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.titleMedium,
                 color = Ink,
             )
-            Spacer(Modifier.height(4.dp))
-            HeartIcon(tint = LavenderSoft, modifier = Modifier.size(20.dp))
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
 
             Text(
                 text = stringResource(R.string.home_quote),
@@ -463,12 +498,16 @@ private fun AffirmationCard(modifier: Modifier = Modifier) {
                 color = Muted,
             )
         }
-        Spacer(Modifier.width(12.dp))
-        Image(
-            painter = painterResource(R.drawable.il_tree),
-            contentDescription = null,
-            modifier = Modifier.size(96.dp),
-        )
+        Spacer(Modifier.width(16.dp))
+        Box(
+            modifier = Modifier
+                .size(76.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(CardBlue),
+            contentAlignment = Alignment.Center,
+        ) {
+            HeartIcon(tint = LavenderSoft, modifier = Modifier.size(34.dp))
+        }
     }
 }
 

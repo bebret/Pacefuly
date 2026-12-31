@@ -89,9 +89,10 @@ pekerjaan berikutnya: [`TODO.md`](./TODO.md).
   dan memulihkan sesi saat dibuat (sisa waktu dihitung dari jam dinding; sesi
   yang sudah habis saat app mati langsung `complete()` + reward). Izin
   notifikasi diminta dari `FocusScreen` saat Start/Resume.
-- **Beranda dirapikan** — background `bg_watercolor` full-screen
-  (`ContentScale.Crop`), header + bintang, grid menu 2×2 (`MenuTile`), kartu
-  afirmasi pakai `Row` (teks kiri, pohon kanan, tidak saling menimpa).
+- **Beranda dirapikan** — background `bg_watercolor` ikut scroll (tinggi 620dp)
+  lalu di-fade gradient ke `PurpleBackground` (alpha 0.12 di dark mode), header +
+  bintang (tombol 48dp buka Dopamine Vault), grid menu 2×2 (`MenuTile`), kartu
+  afirmasi pakai `Row` dengan emblem hati di kanan (tanpa gambar pohon).
 - **Unit test**: `PremiumRulesTest`, `PasswordHasherTest`.
 
 ## Verifikasi yang sudah dilakukan (emulator)

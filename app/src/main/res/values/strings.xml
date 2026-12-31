@@ -60,6 +60,7 @@
     <string name="tab_profile">Profile</string>
 
     <string name="cd_back">Kembali</string>
+    <string name="cd_open_vault">Buka Dopamine Vault</string>
     <string name="cd_toggle_password">Tampilkan password</string>
     <string name="cd_cat">Maskot kucing Pacefuly</string>
 
