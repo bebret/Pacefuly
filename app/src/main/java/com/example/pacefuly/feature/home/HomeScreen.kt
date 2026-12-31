@@ -26,9 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,6 +53,9 @@ import com.example.pacefuly.feature.companion.CompanionAvatar
 import com.example.pacefuly.feature.companion.CompanionAvatars
 import com.example.pacefuly.feature.companion.data.CompanionStore
 import com.example.pacefuly.feature.companion.data.CustomAvatarStore
+import com.example.pacefuly.feature.premium.data.PremiumRules
+import com.example.pacefuly.feature.premium.data.PremiumStore
+import com.example.pacefuly.feature.premium.data.PremiumTier
 import com.example.pacefuly.feature.taskbreaker.data.SavedTaskPlan
 import com.example.pacefuly.feature.taskbreaker.data.TaskPlanStore
 import com.example.pacefuly.feature.vault.data.LevelInfo
@@ -64,6 +69,7 @@ fun HomeScreen(
     onResumeTask: () -> Unit = {},
     onOpenVault: () -> Unit = {},
     onOpenCompanion: () -> Unit = {},
+    onOpenPremium: () -> Unit = {},
 ) {
     val snapshot by VaultStore.state.collectAsStateWithLifecycle()
     val activePlan by TaskPlanStore.active.collectAsStateWithLifecycle()
@@ -73,23 +79,19 @@ fun HomeScreen(
     val companionAvatar = remember(companionAvatarId, customAvatars) {
         CompanionAvatars.find(companionAvatarId, customAvatars, CustomAvatarStore::filePath)
     }
+    val premiumSnapshot by PremiumStore.state.collectAsStateWithLifecycle()
+    val premiumTier = remember(premiumSnapshot) { PremiumRules.tier(premiumSnapshot) }
+    val trialDaysLeft = remember(premiumSnapshot) {
+        PremiumRules.trialDaysLeft(premiumSnapshot)
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Image(
             painter = painterResource(R.drawable.bg_watercolor),
             contentDescription = null,
             alpha = if (IsDarkTheme) 0.14f else 1f,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(430.dp)
-                .align(Alignment.TopCenter),
-        )
-
-        StarIcon(
-            tint = AccentOrange,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 42.dp, end = 26.dp),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
         )
 
         Column(
@@ -100,19 +102,31 @@ fun HomeScreen(
         ) {
             Spacer(Modifier.height(126.dp))
 
-            Text(
-                text = stringResource(R.string.home_greeting),
-                style = MaterialTheme.typography.headlineLarge,
-                color = Ink,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.home_prompt),
-                style = MaterialTheme.typography.bodyLarge,
-                color = Ink,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.home_greeting),
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = Ink,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.home_prompt),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Ink,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                StarIcon(
+                    tint = AccentOrange,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
 
-            Spacer(Modifier.height(30.dp))
+            Spacer(Modifier.height(28.dp))
 
             ActiveTaskCard(
                 plan = activePlan,
@@ -120,21 +134,53 @@ fun HomeScreen(
                 onStartNew = onStartTask,
             )
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(24.dp))
 
-            TaskBreakerCard(onClick = onStartTask)
+            Text(
+                text = stringResource(R.string.home_menu_label),
+                style = MaterialTheme.typography.labelMedium,
+                color = Muted,
+            )
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(10.dp))
 
-            CompanionCard(avatar = companionAvatar, onClick = onOpenCompanion)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                TaskBreakerTile(
+                    onClick = onStartTask,
+                    modifier = Modifier.weight(1f),
+                )
+                CompanionTile(
+                    avatar = companionAvatar,
+                    onClick = onOpenCompanion,
+                    modifier = Modifier.weight(1f),
+                )
+            }
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                VaultTile(
+                    level = level,
+                    onClick = onOpenVault,
+                    modifier = Modifier.weight(1f),
+                )
+                PremiumTile(
+                    tier = premiumTier,
+                    trialDaysLeft = trialDaysLeft,
+                    onClick = onOpenPremium,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Spacer(Modifier.height(24.dp))
 
             AffirmationCard()
-
-            Spacer(Modifier.height(18.dp))
-
-            VaultCard(level = level, onClick = onOpenVault)
 
             Spacer(Modifier.height(36.dp))
         }
@@ -142,135 +188,118 @@ fun HomeScreen(
 }
 
 @Composable
-private fun TaskBreakerCard(
+private fun MenuTile(
+    title: String,
+    subtitle: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit,
 ) {
-    Row(
+    Column(
         modifier = modifier
-            .fillMaxWidth()
+            .height(142.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(CardPeach)
+            .background(CardBlue)
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(16.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(CardBlue),
+                .size(40.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(CardPeach),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = "🪄", fontSize = 22.sp)
+            icon()
         }
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.tb_home_card_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = Ink,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = stringResource(R.string.tb_home_card_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = Muted,
-            )
-        }
+        Spacer(Modifier.height(10.dp))
         Text(
-            text = stringResource(R.string.tb_home_card_action),
-            style = MaterialTheme.typography.labelMedium,
-            color = Lavender,
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = Ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = Muted,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
 @Composable
-private fun CompanionCard(
+private fun TaskBreakerTile(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    MenuTile(
+        title = stringResource(R.string.tb_home_card_title),
+        subtitle = stringResource(R.string.tb_home_card_subtitle),
+        onClick = onClick,
+        modifier = modifier,
+    ) {
+        Text(text = "🪄", fontSize = 20.sp)
+    }
+}
+
+@Composable
+private fun CompanionTile(
     avatar: AvatarPreset,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(CardBlue)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    MenuTile(
+        title = stringResource(R.string.companion_home_menu_title),
+        subtitle = stringResource(R.string.companion_home_menu_subtitle, avatar.name),
+        onClick = onClick,
+        modifier = modifier,
     ) {
-        CompanionAvatar(preset = avatar, size = 48.dp)
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.companion_title_with_name, avatar.name),
-                style = MaterialTheme.typography.titleMedium,
-                color = Ink,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = stringResource(R.string.companion_home_card_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = Muted,
-            )
-        }
-        Text(
-            text = stringResource(R.string.companion_home_card_action),
-            style = MaterialTheme.typography.labelMedium,
-            color = Lavender,
-        )
+        CompanionAvatar(preset = avatar, size = 34.dp, showRing = false)
     }
 }
 
 @Composable
-private fun VaultCard(
+private fun VaultTile(
     level: LevelInfo,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(CardBlue)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    MenuTile(
+        title = stringResource(R.string.vault_home_card_title),
+        subtitle = stringResource(
+            R.string.vault_home_card_subtitle,
+            level.level,
+            level.totalXp,
+        ),
+        onClick = onClick,
+        modifier = modifier,
     ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(CardPeach),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = "🎁", fontSize = 22.sp)
-        }
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.vault_home_card_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = Ink,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = stringResource(
-                    R.string.vault_home_card_subtitle,
-                    level.level,
-                    level.totalXp,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = Muted,
-            )
-        }
-        Text(
-            text = stringResource(R.string.vault_home_card_action),
-            style = MaterialTheme.typography.labelMedium,
-            color = Lavender,
-        )
+        Text(text = "🎁", fontSize = 20.sp)
+    }
+}
+
+@Composable
+private fun PremiumTile(
+    tier: PremiumTier,
+    trialDaysLeft: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    MenuTile(
+        title = stringResource(R.string.premium_home_card_title),
+        subtitle = when (tier) {
+            PremiumTier.Free -> stringResource(R.string.premium_home_free)
+            PremiumTier.Trial -> stringResource(R.string.premium_home_trial, trialDaysLeft)
+            PremiumTier.Premium -> stringResource(R.string.premium_home_premium)
+        },
+        onClick = onClick,
+        modifier = modifier,
+    ) {
+        StarIcon(tint = AccentOrange, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -408,31 +437,24 @@ private fun ActionPill(
 
 @Composable
 private fun AffirmationCard(modifier: Modifier = Modifier) {
-    Box(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
             .background(CardPeach)
-            .padding(24.dp),
+            .padding(20.dp),
+        verticalAlignment = Alignment.Bottom,
     ) {
-        Image(
-            painter = painterResource(R.drawable.il_tree),
-            contentDescription = null,
-            modifier = Modifier
-                .size(132.dp)
-                .align(Alignment.BottomEnd),
-        )
-
-        Column(modifier = Modifier.fillMaxWidth(0.6f)) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.home_affirmation),
                 style = MaterialTheme.typography.titleMedium,
                 color = Ink,
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(4.dp))
             HeartIcon(tint = LavenderSoft, modifier = Modifier.size(20.dp))
 
-            Spacer(Modifier.height(30.dp))
+            Spacer(Modifier.height(14.dp))
 
             Text(
                 text = stringResource(R.string.home_quote),
@@ -441,6 +463,12 @@ private fun AffirmationCard(modifier: Modifier = Modifier) {
                 color = Muted,
             )
         }
+        Spacer(Modifier.width(12.dp))
+        Image(
+            painter = painterResource(R.drawable.il_tree),
+            contentDescription = null,
+            modifier = Modifier.size(96.dp),
+        )
     }
 }
 

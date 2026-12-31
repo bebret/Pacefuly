@@ -3,6 +3,7 @@ package com.example.pacefuly.feature.focus
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pacefuly.core.session.SessionStore
 import com.example.pacefuly.feature.vault.data.RewardSource
 import com.example.pacefuly.feature.vault.data.VaultStore
 import kotlinx.coroutines.Job
@@ -23,7 +24,10 @@ sealed interface FocusEffect {
 
 class FocusViewModel : ViewModel() {
 
-    private val _uiState = MutableStateFlow(FocusUiState())
+    // Preferensi ramah sensorik: getaran saat sesi selesai mati secara default.
+    private val _uiState = MutableStateFlow(
+        FocusUiState(hapticOnEnd = !SessionStore.sensoryFriendly()),
+    )
     val uiState: StateFlow<FocusUiState> = _uiState.asStateFlow()
 
     private val _effects = Channel<FocusEffect>(Channel.BUFFERED)

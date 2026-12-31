@@ -3,6 +3,7 @@ package com.example.pacefuly.feature.taskbreaker
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pacefuly.feature.premium.data.PremiumStore
 import com.example.pacefuly.feature.taskbreaker.data.BreakdownResponse
 import com.example.pacefuly.feature.taskbreaker.data.SavedTaskPlan
 import com.example.pacefuly.feature.taskbreaker.data.SavedTaskStep
@@ -57,6 +58,7 @@ data class TaskBreakerUiState(
     val task: String = "",
     val isSubmitting: Boolean = false,
     val error: String? = null,
+    val paywall: Boolean = false,
     val result: BreakdownResult? = null,
     val showFocus: Boolean = false,
     val focus: FocusUiState = FocusUiState(),
@@ -107,7 +109,7 @@ class TaskBreakerViewModel(
     fun onEvent(event: TaskBreakerEvent) {
         when (event) {
             is TaskBreakerEvent.TaskChanged ->
-                _uiState.update { it.copy(task = event.value, error = null) }
+                _uiState.update { it.copy(task = event.value, error = null, paywall = false) }
 
             TaskBreakerEvent.Submit -> submit()
 
@@ -217,6 +219,10 @@ class TaskBreakerViewModel(
     private fun submit() {
         val current = _uiState.value
         if (!current.canSubmit) return
+        if (PremiumStore.remainingAiActions() == 0) {
+            _uiState.update { it.copy(error = AI_QUOTA_MESSAGE, paywall = true) }
+            return
+        }
 
         submitJob?.cancel()
         timerJob?.cancel()
@@ -226,6 +232,7 @@ class TaskBreakerViewModel(
             it.copy(
                 isSubmitting = true,
                 error = null,
+                paywall = false,
                 result = null,
                 showFocus = false,
                 focus = FocusUiState(),
@@ -237,6 +244,7 @@ class TaskBreakerViewModel(
             val outcome = repository.breakdown(current.task.trim())
             outcome.fold(
                 onSuccess = { response ->
+                    PremiumStore.consumeAiAction()
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
@@ -304,6 +312,11 @@ class TaskBreakerViewModel(
         val step = success.steps.getOrNull(index) ?: return
         if (step.isLoadingSub) return
         if (!force && step.subSteps != null) return
+        if (PremiumStore.remainingAiActions() == 0) {
+            updateStep(index) { it.copy(subError = AI_QUOTA_MESSAGE) }
+            _uiState.update { it.copy(paywall = true) }
+            return
+        }
 
         updateStep(index) { it.copy(isLoadingSub = true, subError = null) }
 
@@ -315,6 +328,7 @@ class TaskBreakerViewModel(
             )
             result.fold(
                 onSuccess = { res ->
+                    PremiumStore.consumeAiAction()
                     if (res.allowed) {
                         updateStep(index) {
                             it.copy(
@@ -324,6 +338,7 @@ class TaskBreakerViewModel(
                                 subError = null,
                             )
                         }
+                        _uiState.update { it.copy(paywall = false) }
                         syncPlan()
                     } else {
                         updateStep(index) {
@@ -517,5 +532,8 @@ class TaskBreakerViewModel(
 
     private companion object {
         const val TICK_MS = 250L
+        const val AI_QUOTA_MESSAGE =
+            "Kuota AI Task Breaker hari ini sudah habis. Besok kuotanya segar lagi, " +
+                "atau buka Pacefuly Premium untuk tanpa batas."
     }
 }

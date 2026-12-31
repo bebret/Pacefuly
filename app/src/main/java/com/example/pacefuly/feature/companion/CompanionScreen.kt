@@ -67,6 +67,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pacefuly.R
+import com.example.pacefuly.core.session.SessionStore
 import com.example.pacefuly.core.designsystem.BackArrowIcon
 import com.example.pacefuly.core.designsystem.CardBlue
 import com.example.pacefuly.core.designsystem.CardPeach
@@ -90,6 +91,7 @@ import com.example.pacefuly.feature.companion.data.CustomAvatarStore
 @Composable
 fun CompanionScreen(
     onBack: () -> Unit,
+    onOpenPremium: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: CompanionViewModel = viewModel(),
 ) {
@@ -156,8 +158,10 @@ fun CompanionScreen(
         if (state.error != null) {
             ErrorBanner(
                 message = state.error.orEmpty(),
-                canRetry = state.canRetry,
+                canRetry = state.canRetry && !state.paywall,
                 onRetry = { viewModel.onEvent(CompanionEvent.Retry) },
+                showUpgrade = state.paywall,
+                onUpgrade = onOpenPremium,
             )
         }
 
@@ -193,6 +197,8 @@ fun CompanionScreen(
             },
             onUse = { viewModel.onEvent(CompanionEvent.SaveGeneratedAvatar) },
             onDismiss = { viewModel.onEvent(CompanionEvent.CloseAvatarGenerator) },
+            showPaywall = state.avatarPaywall,
+            onOpenPremium = onOpenPremium,
         )
     }
 }
@@ -473,6 +479,8 @@ private fun AvatarGeneratorDialog(
     onGenerate: (name: String, prompt: String) -> Unit,
     onUse: () -> Unit,
     onDismiss: () -> Unit,
+    showPaywall: Boolean = false,
+    onOpenPremium: () -> Unit = {},
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var prompt by rememberSaveable { mutableStateOf("") }
@@ -613,11 +621,25 @@ private fun AvatarGeneratorDialog(
                             .background(ErrorBackground)
                             .padding(12.dp),
                     ) {
-                        Text(
-                            text = error,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = ErrorText,
-                        )
+                        Column {
+                            Text(
+                                text = error,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ErrorText,
+                            )
+                            if (showPaywall) {
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    text = stringResource(R.string.premium_open),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Lavender,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable(onClick = onOpenPremium)
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -761,6 +783,23 @@ private fun CompanionRow(
 
 @Composable
 private fun TypingDots(modifier: Modifier = Modifier) {
+    val sensoryFriendly = remember { SessionStore.sensoryFriendly() }
+    if (sensoryFriendly) {
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            repeat(3) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(CompanionText.copy(alpha = 0.5f)),
+                )
+            }
+        }
+        return
+    }
     val transition = rememberInfiniteTransition(label = "typing")
     Row(
         modifier = modifier,
@@ -793,6 +832,8 @@ private fun ErrorBanner(
     canRetry: Boolean,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    showUpgrade: Boolean = false,
+    onUpgrade: () -> Unit = {},
 ) {
     Row(
         modifier = modifier
@@ -818,6 +859,18 @@ private fun ErrorBanner(
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
                     .clickable(onClick = onRetry)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
+        if (showUpgrade) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.premium_open),
+                style = MaterialTheme.typography.labelMedium,
+                color = Lavender,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(onClick = onUpgrade)
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }

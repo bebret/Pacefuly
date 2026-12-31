@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.pacefuly.R
 import com.example.pacefuly.core.designsystem.AccentOrange
@@ -60,6 +61,7 @@ import com.example.pacefuly.core.designsystem.PacefulyTheme
 import com.example.pacefuly.core.designsystem.PurpleBackground
 import com.example.pacefuly.core.designsystem.SunIcon
 import com.example.pacefuly.core.designsystem.SurfaceElevated
+import com.example.pacefuly.feature.premium.data.PremiumTier
 
 @Composable
 fun ProfileScreen(
@@ -69,6 +71,9 @@ fun ProfileScreen(
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
     modifier: Modifier = Modifier,
+    premiumTier: PremiumTier = PremiumTier.Free,
+    trialDaysLeft: Int = 0,
+    onOpenPremium: () -> Unit = {},
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
     val toggleDescription = stringResource(R.string.cd_toggle_dark_mode)
@@ -197,6 +202,14 @@ fun ProfileScreen(
 
         Spacer(Modifier.height(18.dp))
 
+        PremiumPlanCard(
+            tier = premiumTier,
+            trialDaysLeft = trialDaysLeft,
+            onClick = onOpenPremium,
+        )
+
+        Spacer(Modifier.height(18.dp))
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -286,6 +299,63 @@ fun ProfileScreen(
                 onDeleteAccount()
             },
             onDismiss = { showDeleteDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun PremiumPlanCard(
+    tier: PremiumTier,
+    trialDaysLeft: Int,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(CardBlue)
+            .clickable(onClick = onClick)
+            .padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(CardPeach),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(text = "✨", fontSize = 22.sp)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.premium_profile_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = Ink,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = when (tier) {
+                    PremiumTier.Free -> stringResource(R.string.premium_profile_free)
+                    PremiumTier.Trial -> stringResource(R.string.premium_profile_trial, trialDaysLeft)
+                    PremiumTier.Premium -> stringResource(R.string.premium_profile_premium)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = Lavender,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = stringResource(R.string.premium_profile_sub),
+                style = MaterialTheme.typography.bodySmall,
+                color = Muted,
+            )
+        }
+        Text(
+            text = "→",
+            style = MaterialTheme.typography.titleLarge,
+            color = Lavender,
         )
     }
 }

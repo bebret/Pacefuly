@@ -19,9 +19,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +34,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pacefuly.R
 import com.example.pacefuly.core.designsystem.BackArrowIcon
 import com.example.pacefuly.core.designsystem.CheckIcon
+import com.example.pacefuly.core.designsystem.ErrorBackground
+import com.example.pacefuly.core.designsystem.ErrorText
 import com.example.pacefuly.core.designsystem.Ink
 import com.example.pacefuly.core.designsystem.LabeledField
 import com.example.pacefuly.core.designsystem.Lavender
@@ -42,11 +46,15 @@ import com.example.pacefuly.core.designsystem.PrimaryButton
 fun RegisterScreen(
     onBack: () -> Unit,
     onOpenLogin: () -> Unit,
-    onRegistered: (displayName: String) -> Unit,
+    onRegistered: (displayName: String, sensoryFriendly: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.registeredName) {
+        state.registeredName?.let { onRegistered(it, state.sensoryFriendly) }
+    }
 
     Column(
         modifier = modifier
@@ -140,14 +148,28 @@ fun RegisterScreen(
             )
         }
 
+        if (state.error != null) {
+            Spacer(Modifier.height(14.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(ErrorBackground)
+                    .padding(14.dp),
+            ) {
+                Text(
+                    text = state.error.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ErrorText,
+                )
+            }
+        }
+
         Spacer(Modifier.height(34.dp))
 
         PrimaryButton(
             text = stringResource(R.string.action_create_account),
-            onClick = {
-                viewModel.onEvent(RegisterEvent.Submit)
-                onRegistered(state.displayName.trim())
-            },
+            onClick = { viewModel.onEvent(RegisterEvent.Submit) },
             enabled = state.canSubmit,
         )
 

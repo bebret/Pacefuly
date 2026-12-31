@@ -26,6 +26,7 @@ private enum class TaskBreakerStage { Input, Result, Focus }
 fun TaskBreakerScreen(
     onExit: () -> Unit,
     resume: Boolean = false,
+    onOpenPremium: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: TaskBreakerViewModel = viewModel(),
 ) {
@@ -68,6 +69,7 @@ fun TaskBreakerScreen(
             when (current) {
                 TaskBreakerStage.Input -> TaskBreakerInputScreen(
                     onBack = onExit,
+                    onOpenPremium = onOpenPremium,
                     viewModel = viewModel,
                 )
 
@@ -82,6 +84,8 @@ fun TaskBreakerScreen(
                             viewModel.onEvent(TaskBreakerEvent.Reset)
                             onExit()
                         },
+                        showPaywall = state.paywall,
+                        onOpenPremium = onOpenPremium,
                     )
                 }
 
@@ -104,6 +108,8 @@ fun TaskBreakerScreen(
                             viewModel.onEvent(TaskBreakerEvent.Reset)
                             onExit()
                         },
+                        showPaywall = state.paywall,
+                        onOpenPremium = onOpenPremium,
                     )
                 }
             }

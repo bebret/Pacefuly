@@ -15,6 +15,7 @@ Dokumen lengkap proyek: [`pacefuly-project.md`](./pacefuly-project.md).
 - **Focus Room** — timer 15/25/50/kustom berbasis timestamp, animasi lembut, getaran halus, ambient sound offline (hujan, angin, kafe)
 - **Dopamine Vault** — XP, level, koleksi item, no-shame system & welcome back
 - **AI Companion** — chat streaming, avatar preset, generator avatar kustom
+- **Freemium + Play Billing** — paket Free vs Premium, masa coba gratis 7 hari, langganan bulanan lewat Google Play Billing
 
 ## Backend
 
@@ -44,7 +45,8 @@ app/src/main/java/com/example/pacefuly/
 ├── feature/focus         # Focus Room + ambient sound
 ├── feature/vault         # Dopamine Vault, reward, welcome back
 ├── feature/companion     # AI Companion chat + avatar
-├── feature/empathy       # Empathy AI (check-in manual)
+├── feature/empathy       # Empathy AI (check-in manual, terkunci di paket Free)
+├── feature/premium       # Freemium: paket Free/Trial/Premium, kuota, Play Billing
 ├── feature/profile       # profil & hapus akun
 └── navigation            # route, bottom bar, transisi
 ```

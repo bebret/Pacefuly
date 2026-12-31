@@ -13,6 +13,7 @@ object SessionStore {
     private const val PREFS = "pacefuly_session"
     private const val KEY_SIGNED_IN = "signed_in"
     private const val KEY_DISPLAY_NAME = "display_name"
+    private const val KEY_SENSORY_FRIENDLY = "sensory_friendly"
 
     private var prefs: SharedPreferences? = null
 
@@ -26,10 +27,14 @@ object SessionStore {
 
     fun displayName(): String? = prefs?.getString(KEY_DISPLAY_NAME, null)
 
-    fun signIn(displayName: String? = null) {
+    /** Pilihan "ramah sensorik" dari layar Register; default aktif. */
+    fun sensoryFriendly(): Boolean = prefs?.getBoolean(KEY_SENSORY_FRIENDLY, true) ?: true
+
+    fun signIn(displayName: String? = null, sensoryFriendly: Boolean? = null) {
         prefs?.edit {
             putBoolean(KEY_SIGNED_IN, true)
             if (!displayName.isNullOrBlank()) putString(KEY_DISPLAY_NAME, displayName)
+            if (sensoryFriendly != null) putBoolean(KEY_SENSORY_FRIENDLY, sensoryFriendly)
         }
     }
 

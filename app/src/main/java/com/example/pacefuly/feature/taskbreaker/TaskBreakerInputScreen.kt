@@ -64,6 +64,7 @@ import com.example.pacefuly.core.designsystem.PrimaryButton
 @Composable
 fun TaskBreakerInputScreen(
     onBack: () -> Unit,
+    onOpenPremium: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: TaskBreakerViewModel = viewModel(),
 ) {
@@ -296,11 +297,25 @@ fun TaskBreakerInputScreen(
                     .background(ErrorBackground)
                     .padding(14.dp),
             ) {
-                Text(
-                    text = state.error.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ErrorText,
-                )
+                Column {
+                    Text(
+                        text = state.error.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ErrorText,
+                    )
+                    if (state.paywall) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.premium_open),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Lavender,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable(onClick = onOpenPremium)
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                        )
+                    }
+                }
             }
         }
 

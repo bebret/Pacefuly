@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pacefuly.R
 import com.example.pacefuly.core.designsystem.CardBlue
 import com.example.pacefuly.core.designsystem.CardPeach
@@ -43,13 +45,23 @@ import com.example.pacefuly.core.designsystem.Muted
 import com.example.pacefuly.core.designsystem.PrimaryButton
 import com.example.pacefuly.core.designsystem.SurfaceBackground
 import com.example.pacefuly.core.designsystem.SurfaceElevated
+import com.example.pacefuly.feature.premium.data.PremiumRules
+import com.example.pacefuly.feature.premium.data.PremiumStore
 
 @Composable
 fun EmpathyScreen(
     onStartBreak: () -> Unit,
     onBreakTask: () -> Unit,
+    onOpenPremium: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val premiumSnapshot by PremiumStore.state.collectAsStateWithLifecycle()
+    val tier = remember(premiumSnapshot) { PremiumRules.tier(premiumSnapshot) }
+    if (!PremiumRules.canUseEmpathy(tier)) {
+        LockedEmpathyContent(onOpenPremium = onOpenPremium, modifier = modifier)
+        return
+    }
+
     var showOptions by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -188,6 +200,101 @@ fun EmpathyScreen(
                 )
             }
         }
+
+        Spacer(Modifier.height(24.dp))
+
+        Text(
+            text = stringResource(R.string.empathy_manual_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = Muted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Spacer(Modifier.height(32.dp))
+    }
+}
+
+@Composable
+private fun LockedEmpathyContent(
+    onOpenPremium: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(SurfaceBackground)
+            .verticalScroll(rememberScrollState())
+            .statusBarsPadding()
+            .padding(horizontal = 24.dp),
+    ) {
+        Spacer(Modifier.height(26.dp))
+
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .background(SurfaceElevated.copy(alpha = 0.7f))
+                .padding(horizontal = 14.dp, vertical = 7.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.empathy_eyebrow).uppercase(),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Bold,
+                color = Lavender,
+                letterSpacing = 1.4.sp,
+            )
+        }
+
+        Spacer(Modifier.height(22.dp))
+
+        Text(
+            text = stringResource(R.string.empathy_locked_title),
+            style = MaterialTheme.typography.headlineLarge,
+            color = Ink,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.empathy_locked_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Muted,
+        )
+
+        Spacer(Modifier.height(24.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(28.dp))
+                .background(CardPeach)
+                .padding(vertical = 26.dp, horizontal = 22.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    modifier = Modifier
+                        .size(104.dp)
+                        .clip(CircleShape)
+                        .background(SurfaceElevated.copy(alpha = 0.65f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(text = "💜", fontSize = 48.sp)
+                }
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    text = stringResource(R.string.empathy_card_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Ink,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+
+        PrimaryButton(
+            text = stringResource(R.string.empathy_locked_button),
+            onClick = onOpenPremium,
+        )
 
         Spacer(Modifier.height(24.dp))
 

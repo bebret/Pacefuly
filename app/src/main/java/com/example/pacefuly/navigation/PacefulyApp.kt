@@ -31,6 +31,7 @@ import com.example.pacefuly.core.designsystem.ThemeStore
 import com.example.pacefuly.core.session.SessionStore
 import com.example.pacefuly.feature.auth.LoginScreen
 import com.example.pacefuly.feature.auth.RegisterScreen
+import com.example.pacefuly.feature.auth.data.AuthStore
 import com.example.pacefuly.feature.companion.CompanionScreen
 import com.example.pacefuly.feature.companion.data.CompanionStore
 import com.example.pacefuly.feature.companion.data.CustomAvatarStore
@@ -38,6 +39,9 @@ import com.example.pacefuly.feature.empathy.EmpathyScreen
 import com.example.pacefuly.feature.focus.FocusScreen
 import com.example.pacefuly.feature.focus.FocusShortcut
 import com.example.pacefuly.feature.home.HomeScreen
+import com.example.pacefuly.feature.premium.PremiumScreen
+import com.example.pacefuly.feature.premium.data.PremiumRules
+import com.example.pacefuly.feature.premium.data.PremiumStore
 import com.example.pacefuly.feature.profile.ProfileScreen
 import com.example.pacefuly.feature.splash.SplashScreen
 import com.example.pacefuly.feature.taskbreaker.TaskBreakerScreen
@@ -58,6 +62,7 @@ object Routes {
     fun taskBreakerRoute(resume: Boolean = false): String = "taskbreaker?resume=$resume"
     const val VAULT = "vault"
     const val COMPANION = "companion"
+    const val PREMIUM = "premium"
 }
 
 @Composable
@@ -101,8 +106,8 @@ fun PacefulyApp(
                 LoginScreen(
                     onBack = { navController.popBackStack() },
                     onOpenRegister = { navController.navigate(Routes.REGISTER) },
-                    onSignedIn = {
-                        SessionStore.signIn()
+                    onSignedIn = { displayName ->
+                        SessionStore.signIn(displayName)
                         navController.navigate(Routes.HOME) {
                             popUpTo(Routes.SPLASH) { inclusive = true }
                         }
@@ -124,8 +129,8 @@ fun PacefulyApp(
                             popUpTo(Routes.REGISTER) { inclusive = true }
                         }
                     },
-                    onRegistered = { displayName ->
-                        SessionStore.signIn(displayName)
+                    onRegistered = { displayName, sensoryFriendly ->
+                        SessionStore.signIn(displayName, sensoryFriendly)
                         navController.navigate(Routes.HOME) {
                             popUpTo(Routes.SPLASH) { inclusive = true }
                         }
@@ -170,6 +175,7 @@ fun PacefulyApp(
                                 },
                                 onOpenVault = { navController.navigate(Routes.VAULT) },
                                 onOpenCompanion = { navController.navigate(Routes.COMPANION) },
+                                onOpenPremium = { navController.navigate(Routes.PREMIUM) },
                             )
 
                             HomeTab.FocusRoom -> FocusScreen()
@@ -182,14 +188,25 @@ fun PacefulyApp(
                                 onBreakTask = {
                                     navController.navigate(Routes.taskBreakerRoute(resume = false))
                                 },
+                                onOpenPremium = { navController.navigate(Routes.PREMIUM) },
                             )
 
                             HomeTab.Profile -> {
                                 val darkMode by ThemeStore.isDarkMode.collectAsStateWithLifecycle()
+                                val premiumSnapshot by PremiumStore.state.collectAsStateWithLifecycle()
+                                val premiumTier = remember(premiumSnapshot) {
+                                    PremiumRules.tier(premiumSnapshot)
+                                }
+                                val trialDaysLeft = remember(premiumSnapshot) {
+                                    PremiumRules.trialDaysLeft(premiumSnapshot)
+                                }
                                 ProfileScreen(
                                     displayName = SessionStore.displayName().orEmpty(),
                                     darkMode = darkMode,
+                                    premiumTier = premiumTier,
+                                    trialDaysLeft = trialDaysLeft,
                                     onToggleDarkMode = ThemeStore::toggle,
+                                    onOpenPremium = { navController.navigate(Routes.PREMIUM) },
                                     onSignOut = {
                                         SessionStore.signOut()
                                         selectedTab = HomeTab.Home
@@ -202,6 +219,8 @@ fun PacefulyApp(
                                         CompanionStore.clear()
                                         CustomAvatarStore.clear()
                                         TaskPlanStore.clear()
+                                        PremiumStore.clear()
+                                        AuthStore.clear()
                                         SessionStore.signOut()
                                         selectedTab = HomeTab.Home
                                         navController.navigate(Routes.SPLASH) {
@@ -243,6 +262,7 @@ fun PacefulyApp(
             TaskBreakerScreen(
                 onExit = { navController.popBackStack() },
                 resume = entry.arguments?.getBoolean("resume") ?: false,
+                onOpenPremium = { navController.navigate(Routes.PREMIUM) },
             )
         }
 
@@ -254,6 +274,13 @@ fun PacefulyApp(
 
         composable(Routes.COMPANION) {
             CompanionScreen(
+                onBack = { navController.popBackStack() },
+                onOpenPremium = { navController.navigate(Routes.PREMIUM) },
+            )
+        }
+
+        composable(Routes.PREMIUM) {
+            PremiumScreen(
                 onBack = { navController.popBackStack() },
             )
         }

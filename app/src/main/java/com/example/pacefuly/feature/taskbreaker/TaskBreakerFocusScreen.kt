@@ -77,6 +77,8 @@ fun TaskBreakerFocusScreen(
     onDismissDialog: () -> Unit,
     onRestart: () -> Unit,
     modifier: Modifier = Modifier,
+    showPaywall: Boolean = false,
+    onOpenPremium: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
 
@@ -159,6 +161,8 @@ fun TaskBreakerFocusScreen(
             stepNumber = focus.currentIndex + 1,
             onBreak = onBreakCurrentStep,
             onToggleSub = { subIndex -> onToggleSubDone(focus.currentIndex, subIndex) },
+            showPaywall = showPaywall,
+            onOpenPremium = onOpenPremium,
         )
 
         Spacer(Modifier.height(22.dp))
@@ -352,6 +356,8 @@ private fun BreakPanel(
     stepNumber: Int,
     onBreak: () -> Unit,
     onToggleSub: (Int) -> Unit,
+    showPaywall: Boolean = false,
+    onOpenPremium: () -> Unit = {},
 ) {
     val subs = step?.subSteps
 
@@ -384,12 +390,23 @@ private fun BreakPanel(
                     color = Muted,
                 )
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.tb_retry),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Lavender,
-                    modifier = Modifier.clickable(onClick = onBreak),
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.tb_retry),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Lavender,
+                        modifier = Modifier.clickable(onClick = onBreak),
+                    )
+                    if (showPaywall) {
+                        Spacer(Modifier.width(16.dp))
+                        Text(
+                            text = stringResource(R.string.premium_open),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Lavender,
+                            modifier = Modifier.clickable(onClick = onOpenPremium),
+                        )
+                    }
+                }
             }
 
             subs.isNullOrEmpty() -> SecondaryButton(

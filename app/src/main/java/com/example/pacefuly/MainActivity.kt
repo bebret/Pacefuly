@@ -15,8 +15,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pacefuly.core.designsystem.PacefulyTheme
 import com.example.pacefuly.core.designsystem.ThemeStore
 import com.example.pacefuly.core.session.SessionStore
+import com.example.pacefuly.feature.auth.data.AuthStore
 import com.example.pacefuly.feature.companion.data.CompanionStore
 import com.example.pacefuly.feature.companion.data.CustomAvatarStore
+import com.example.pacefuly.feature.premium.data.PremiumBilling
+import com.example.pacefuly.feature.premium.data.PremiumStore
 import com.example.pacefuly.feature.taskbreaker.data.TaskPlanStore
 import com.example.pacefuly.feature.vault.data.VaultStore
 import com.example.pacefuly.navigation.PacefulyApp
@@ -27,10 +30,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         ThemeStore.init(this)
         SessionStore.init(this)
+        AuthStore.init(this)
         VaultStore.init(this)
         CompanionStore.init(this)
         CustomAvatarStore.init(this)
         TaskPlanStore.init(this)
+        PremiumStore.init(this)
+        PremiumBilling.init(this)
         VaultStore.openApp()
         setContent {
             val darkMode by ThemeStore.isDarkMode.collectAsStateWithLifecycle()

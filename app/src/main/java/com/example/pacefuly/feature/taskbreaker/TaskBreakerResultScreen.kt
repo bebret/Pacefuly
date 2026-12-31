@@ -61,6 +61,8 @@ fun TaskBreakerResultScreen(
     onStartWork: () -> Unit,
     onRestart: () -> Unit,
     modifier: Modifier = Modifier,
+    showPaywall: Boolean = false,
+    onOpenPremium: () -> Unit = {},
 ) {
     when (result) {
         is BreakdownResult.Refused -> RefusalContent(
@@ -77,6 +79,8 @@ fun TaskBreakerResultScreen(
             onStartWork = onStartWork,
             onRestart = onRestart,
             modifier = modifier,
+            showPaywall = showPaywall,
+            onOpenPremium = onOpenPremium,
         )
     }
 }
@@ -128,6 +132,8 @@ private fun StepsContent(
     onStartWork: () -> Unit,
     onRestart: () -> Unit,
     modifier: Modifier = Modifier,
+    showPaywall: Boolean = false,
+    onOpenPremium: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -161,6 +167,8 @@ private fun StepsContent(
                 step = step,
                 onToggle = { onToggleStep(index) },
                 onRetry = { onRetrySubSteps(index) },
+                showPaywall = showPaywall,
+                onOpenPremium = onOpenPremium,
             )
             Spacer(Modifier.height(12.dp))
         }
@@ -221,6 +229,8 @@ private fun StepCard(
     step: MicroStep,
     onToggle: () -> Unit,
     onRetry: () -> Unit,
+    showPaywall: Boolean = false,
+    onOpenPremium: () -> Unit = {},
 ) {
     val chevronRotation by animateFloatAsState(
         targetValue = if (step.isExpanded) 90f else 0f,
@@ -315,12 +325,23 @@ private fun StepCard(
                             color = Muted,
                         )
                         Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.tb_retry),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Lavender,
-                            modifier = Modifier.clickable(onClick = onRetry),
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = stringResource(R.string.tb_retry),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Lavender,
+                                modifier = Modifier.clickable(onClick = onRetry),
+                            )
+                            if (showPaywall) {
+                                Spacer(Modifier.width(16.dp))
+                                Text(
+                                    text = stringResource(R.string.premium_open),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Lavender,
+                                    modifier = Modifier.clickable(onClick = onOpenPremium),
+                                )
+                            }
+                        }
                     }
 
                     step.subSteps == null -> {

@@ -8,6 +8,7 @@ import com.example.pacefuly.feature.companion.data.CompanionRepository
 import com.example.pacefuly.feature.companion.data.CompanionStore
 import com.example.pacefuly.feature.companion.data.CustomAvatar
 import com.example.pacefuly.feature.companion.data.CustomAvatarStore
+import com.example.pacefuly.feature.premium.data.PremiumStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,10 +30,12 @@ data class CompanionUiState(
     val customAvatars: List<CustomAvatar> = emptyList(),
     val isStreaming: Boolean = false,
     val error: String? = null,
+    val paywall: Boolean = false,
     val showAvatarGenerator: Boolean = false,
     val isGeneratingAvatar: Boolean = false,
     val avatarDraft: AvatarDraft? = null,
     val avatarGeneratorError: String? = null,
+    val avatarPaywall: Boolean = false,
 ) {
     val canSend: Boolean
         get() = input.isNotBlank() && !isStreaming
@@ -73,14 +76,14 @@ class CompanionViewModel(
     fun onEvent(event: CompanionEvent) {
         when (event) {
             is CompanionEvent.InputChanged ->
-                _uiState.update { it.copy(input = event.value, error = null) }
+                _uiState.update { it.copy(input = event.value, error = null, paywall = false) }
 
             CompanionEvent.Send -> send()
 
             CompanionEvent.Retry -> retry()
 
             CompanionEvent.DismissError ->
-                _uiState.update { it.copy(error = null) }
+                _uiState.update { it.copy(error = null, paywall = false) }
 
             is CompanionEvent.SelectAvatar -> {
                 CompanionStore.selectAvatar(event.id)
@@ -95,6 +98,7 @@ class CompanionViewModel(
                         showAvatarGenerator = true,
                         avatarDraft = null,
                         avatarGeneratorError = null,
+                        avatarPaywall = false,
                     )
                 }
 
@@ -106,6 +110,7 @@ class CompanionViewModel(
                         isGeneratingAvatar = false,
                         avatarDraft = null,
                         avatarGeneratorError = null,
+                        avatarPaywall = false,
                     )
                 }
             }
@@ -123,8 +128,16 @@ class CompanionViewModel(
         val text = state.input.trim()
         if (text.isEmpty()) return
 
+        if (PremiumStore.remainingCompanionMessages() == 0) {
+            _uiState.update {
+                it.copy(error = COMPANION_QUOTA_MESSAGE, paywall = true)
+            }
+            return
+        }
+
+        PremiumStore.consumeCompanionMessage()
         val base = state.messages + ChatMessage(ChatRole.User, text)
-        _uiState.update { it.copy(input = "", error = null) }
+        _uiState.update { it.copy(input = "", error = null, paywall = false) }
         stream(
             apiHistory = apiHistoryFor(base),
             pending = base + ChatMessage(ChatRole.Companion, ""),
@@ -134,7 +147,7 @@ class CompanionViewModel(
 
     private fun retry() {
         val state = _uiState.value
-        if (!state.canRetry) return
+        if (!state.canRetry || state.paywall) return
 
         // Buang balasan companion yang gagal/terpotong sebelum meminta ulang.
         val base = state.messages.dropLastWhile { it.role == ChatRole.Companion }
@@ -157,6 +170,17 @@ class CompanionViewModel(
             _uiState.update {
                 it.copy(
                     avatarGeneratorError = "Tulis dulu avatar seperti apa yang kamu mau, ya.",
+                    avatarPaywall = false,
+                )
+            }
+            return
+        }
+
+        if (PremiumStore.remainingAvatarGenerations() == 0) {
+            _uiState.update {
+                it.copy(
+                    avatarGeneratorError = AVATAR_QUOTA_MESSAGE,
+                    avatarPaywall = true,
                 )
             }
             return
@@ -167,6 +191,7 @@ class CompanionViewModel(
                 isGeneratingAvatar = true,
                 avatarDraft = null,
                 avatarGeneratorError = null,
+                avatarPaywall = false,
             )
         }
 
@@ -174,6 +199,7 @@ class CompanionViewModel(
             val outcome = repository.generateAvatar(cleanPrompt)
             outcome.fold(
                 onSuccess = { bytes ->
+                    PremiumStore.consumeAvatarGeneration()
                     _uiState.update {
                         it.copy(
                             isGeneratingAvatar = false,
@@ -294,5 +320,11 @@ class CompanionViewModel(
 
     private companion object {
         const val MAX_HISTORY_FOR_AI = 20
+        const val COMPANION_QUOTA_MESSAGE =
+            "Kuota pesan AI Companion hari ini sudah habis. Besok bisa lanjut lagi, " +
+                "atau buka Pacefuly Premium untuk tanpa batas."
+        const val AVATAR_QUOTA_MESSAGE =
+            "Kuota avatar kustom Free sudah terpakai. " +
+                "Buka Pacefuly Premium untuk membuat avatar tanpa batas."
     }
 }

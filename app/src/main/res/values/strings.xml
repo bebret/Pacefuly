@@ -13,11 +13,13 @@
     <string name="label_password">Password</string>
     <string name="hint_password">********</string>
     <string name="action_forgot_password">Lupa password?</string>
-    <string name="divider_or">atau</string>
-    <string name="action_google">Continue with Google</string>
-    <string name="action_apple">Continue with Apple</string>
     <string name="login_no_account">Belum punya akun?</string>
     <string name="action_register">Daftar</string>
+    <string name="reset_password_title">Lupa Password</string>
+    <string name="reset_password_subtitle">Akun tersimpan lokal di perangkat ini. Atur ulang passwordmu langsung di sini.</string>
+    <string name="reset_password_new_label">Password Baru</string>
+    <string name="reset_password_submit">Ganti Password</string>
+    <string name="reset_password_cancel">Batal</string>
 
     <string name="register_title">Daftar Akun</string>
     <string name="register_subtitle">Yuk, mulai perjalanan produktifmu!</string>
@@ -36,8 +38,9 @@
     <string name="home_task_estimate_minutes">Estimasi %1$d Menit</string>
     <string name="home_task_new">Pecah Tugas</string>
     <string name="action_continue">Lanjutkan</string>
-    <string name="home_affirmation">Hari ini terasa ringan dengan pacefuly</string>
+    <string name="home_affirmation">Hari ini terasa ringan dengan Pacefuly</string>
     <string name="home_quote">“Langkah kecil juga adalah kemajuan.”</string>
+    <string name="home_menu_label">Menu</string>
 
     <string name="tab_home">Beranda</string>
     <string name="tab_focus">Focus Room</string>
@@ -68,7 +71,6 @@
 
     <string name="tb_home_card_title">AI Task Breaker</string>
     <string name="tb_home_card_subtitle">Pecah tugas besar jadi langkah kecil</string>
-    <string name="tb_home_card_action">Buka</string>
     <string name="tb_start_work">Mulai Kerjakan</string>
     <string name="tb_focus_title">Waktunya Fokus</string>
     <string name="tb_timer_running">Berjalan</string>
@@ -139,7 +141,6 @@
     <string name="vault_no_shame_body">Di sini tidak ada penalti, streak hangus, atau XP yang diambil. Kalau kamu rehat sejenak, koleksimu tetap menunggu dengan tenang.</string>
     <string name="vault_home_card_title">Dopamine Vault</string>
     <string name="vault_home_card_subtitle">Level %1$d · %2$d XP</string>
-    <string name="vault_home_card_action">Lihat</string>
 
     <string name="reward_step_title">Langkah Selesai!</string>
     <string name="reward_step_body">Satu langkah kecil berhasil kamu tuntaskan. Pelan-pelan saja, itu sudah berarti.</string>
@@ -165,8 +166,8 @@
 
     <string name="companion_title_with_name">%1$s (AI Companion)</string>
     <string name="companion_subtitle">Online &amp; siap mendengarkan</string>
-    <string name="companion_home_card_subtitle">Online &amp; siap mendengarkan</string>
-    <string name="companion_home_card_action">Chat</string>
+    <string name="companion_home_menu_title">AI Companion</string>
+    <string name="companion_home_menu_subtitle">%1$s · siap mendengarkan</string>
     <string name="companion_welcome">Halo! Aku %1$s. Kalau ada yang lagi berat atau bikin kewalahan, cerita aja di sini. Aku siap mendengarkan.</string>
     <string name="companion_input_hint">Tulis pesan untuk temanmu…</string>
     <string name="companion_retry">Coba Lagi</string>
@@ -217,4 +218,60 @@
     <string name="cd_toggle_dark_mode">Ganti mode gelap atau terang</string>
     <string name="cd_companion_avatar">Avatar %1$s</string>
     <string name="cd_send_message">Kirim pesan</string>
+
+    <string name="premium_title">Pacefuly Premium</string>
+    <string name="premium_home_card_title">Pacefuly Premium</string>
+    <string name="premium_home_free">Paket Free · coba gratis 7 hari</string>
+    <string name="premium_home_trial">Masa coba · sisa %1$d hari</string>
+    <string name="premium_home_premium">Premium aktif · semua fitur terbuka</string>
+    <string name="premium_plan_free">Free</string>
+    <string name="premium_plan_trial">Masa Coba</string>
+    <string name="premium_plan_premium">Premium</string>
+    <string name="premium_hero_free_title">Kamu memakai paket Free</string>
+    <string name="premium_hero_free_sub">Fitur inti tetap gratis. Premium membuka kuota AI tanpa batas dan Empathy AI.</string>
+    <string name="premium_hero_trial_title">Masa coba Premium · sisa %1$d hari</string>
+    <string name="premium_hero_trial_sub">Semua fitur Premium terbuka. Setelah masa coba berakhir, akun kembali ke Free tanpa tagihan.</string>
+    <string name="premium_hero_premium_title">Premium aktif</string>
+    <string name="premium_hero_premium_sub">Terima kasih sudah mendukung Pacefuly. Semua fitur Premium terbuka untukmu.</string>
+    <string name="premium_trial_title">Coba Premium gratis</string>
+    <string name="premium_trial_body">7 hari penuh semua fitur Premium, tanpa kartu kredit. Sekali saja per akun.</string>
+    <string name="premium_trial_start">Coba Gratis 7 Hari</string>
+    <string name="premium_trial_active">Masa coba aktif · sisa %1$d hari</string>
+    <string name="premium_trial_ended">Masa coba sudah berakhir. Kamu tetap bisa memakai semua fitur Free.</string>
+    <string name="premium_compare_title">Free vs Premium</string>
+    <string name="premium_compare_taskbreaker">AI Task Breaker</string>
+    <string name="premium_compare_taskbreaker_free">5 aksi AI/hari</string>
+    <string name="premium_compare_taskbreaker_premium">Tanpa batas</string>
+    <string name="premium_compare_companion">AI Companion</string>
+    <string name="premium_compare_companion_free">20 pesan/hari</string>
+    <string name="premium_compare_companion_premium">Tanpa batas</string>
+    <string name="premium_compare_avatar">Avatar kustom</string>
+    <string name="premium_compare_avatar_free">1 avatar</string>
+    <string name="premium_compare_avatar_premium">Tanpa batas</string>
+    <string name="premium_compare_empathy">Empathy AI</string>
+    <string name="premium_compare_empathy_free">Terkunci</string>
+    <string name="premium_compare_empathy_premium">Terbuka</string>
+    <string name="premium_compare_free_tag">Free: %1$s</string>
+    <string name="premium_compare_premium_tag">Premium: %1$s</string>
+    <string name="premium_compare_free_note">Focus Room, Dopamine Vault, dan No-Shame System tetap gratis untuk semua paket.</string>
+    <string name="premium_subscribe_title">Langganan bulanan</string>
+    <string name="premium_subscribe_price">%1$s / bulan</string>
+    <string name="premium_subscribe_button">Langganan Premium</string>
+    <string name="premium_subscribe_processing">Menyelesaikan pembelian…</string>
+    <string name="premium_subscribe_connecting">Menyambungkan ke Play Store…</string>
+    <string name="premium_subscribe_unavailable">Play Store tidak tersedia di perangkat ini.</string>
+    <string name="premium_subscribe_no_product">Produk langganan belum tersedia di Play Store.</string>
+    <string name="premium_subscribe_note">Pembayaran diproses Google Play. Batalkan kapan saja di Play Store.</string>
+    <string name="premium_subscribe_active">Premium aktif — kelola langganan di Play Store.</string>
+    <string name="premium_restore">Pulihkan pembelian</string>
+    <string name="premium_message_close">Tutup</string>
+    <string name="premium_open">Buka Premium</string>
+    <string name="premium_profile_title">Paket kamu</string>
+    <string name="premium_profile_sub">Lihat perbandingan fitur &amp; kelola langganan.</string>
+    <string name="premium_profile_free">Free</string>
+    <string name="premium_profile_trial">Masa coba · sisa %1$d hari</string>
+    <string name="premium_profile_premium">Premium aktif</string>
+    <string name="empathy_locked_title">Empathy AI ada di paket Premium</string>
+    <string name="empathy_locked_body">Kamu bisa mencoba semua fitur Premium gratis 7 hari, termasuk Empathy AI. Setelah itu, fitur dasar tetap gratis selamanya.</string>
+    <string name="empathy_locked_button">Lihat Pacefuly Premium</string>
 </resources>

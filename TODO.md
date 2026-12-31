@@ -4,11 +4,11 @@ Status per 30 Des 2026. Urutan mengikuti prioritas: fungsional → integrasi →
 
 ## 1. Fungsional
 
-- [ ] **Auth asli** — `LoginViewModel`/`RegisterViewModel` saat ini hanya dummy: submit langsung `onSignedIn()`, tombol Google/Apple dan "Lupa password" belum berfungsi.
-  - [ ] Putuskan: Firebase Auth / backend sendiri, atau eksplisit lokal-saja untuk MVP.
-  - [ ] Google Sign-In (dan hapus tombol "Continue with Apple" yang tidak relevan di Android).
-  - [ ] Alur lupa password.
-  - [ ] Simpan & pakai pilihan "ramah sensorik" dari layar Register (sekarang hanya state UI).
+- [ ] **Auth asli** — login/register/lupa password lokal sudah jalan (akun tersimpan di perangkat, password di-hash PBKDF2 + salt via `AuthRepository`/`AuthStore`); sisa: Google Sign-In (nanti saat migrasi ke Firebase) dan penyimpanan sesi terenkripsi.
+  - [x] Putuskan: Firebase Auth / backend sendiri, atau eksplisit lokal-saja untuk MVP. → **Lokal-saja dulu**; antarmuka `AuthRepository` (register/login/reset) disiapkan supaya gampang ditukar ke Firebase/backend.
+  - [ ] Google Sign-In — ditunda sampai migrasi auth; tombol Google & "Continue with Apple" sudah dihapus dari layar Login supaya tidak ada tombol mati.
+  - [x] Alur lupa password — dialog reset lokal di layar Login (email + password baru), mengganti hash akun di perangkat.
+  - [x] Simpan & pakai pilihan "ramah sensorik" dari layar Register — tersimpan di `SessionStore`, dipakai sebagai default Focus Room (getaran sesi selesai mati) dan indikator mengetik Companion tanpa animasi berkedip.
   - [ ] Ganti `SessionStore` (SharedPreferences biasa) ke DataStore terenkripsi / EncryptedSharedPreferences.
 - [ ] **Focus timer aman di background** — tambah foreground service + notifikasi (tipe `mediaPlayback`/timer), pulihkan state timer setelah proses mati. Saat ini timer hanya berbasis timestamp di `FocusViewModel`.
 - [ ] **Empathy AI** — implementasi on-device:
@@ -17,9 +17,9 @@ Status per 30 Des 2026. Urutan mengikuti prioritas: fungsional → integrasi →
   - [ ] Sinyal tegang → tawarkan istirahat 5 menit atau pecah tugas lagi.
   - [ ] Disclaimer non-medis.
 - [ ] **Onboarding** — layar awal termasuk opsi ramah sensorik (sesuai kebutuhan fungsional).
-- [ ] **Dark mode** — `PacefulyTheme` masih `lightColorScheme` saja; ada referensi desain dark mode di `AI Chat Companion Dark Mode.png` dan `Color.kt`.
+- [x] **Dark mode** — `ThemeStore` + `DarkPacefulyPalette` di `Color.kt`, `PacefulyTheme(darkTheme)`, system bar ikut tema, dan toggle di Profil.
 - [ ] **Shared Desk** (Tahap 3) — ruang 2D kehadiran tanpa kamera/suara/chat.
-- [ ] **Freemium + Play Billing** (Tahap 3) — langganan, free trial, batas fitur Free vs Premium.
+- [x] **Freemium + Play Billing** (Tahap 3) — paket Free vs Premium (kuota AI Task Breaker 5 aksi/hari, Companion 20 pesan/hari, avatar kustom 1, Empathy AI terkunci), masa coba gratis 7 hari, langganan bulanan via Google Play Billing (`PremiumStore`, `PremiumBilling`, layar Premium, kartu di Beranda & Profil). Sisa integrasi: daftarkan produk langganan di Play Console (lihat bagian 3).
 
 ## 2. Backend & integrasi
 
@@ -27,7 +27,7 @@ Repo backend: [bebret/AI-Task-Breaker](https://github.com/bebret/AI-Task-Breaker
 
 - [ ] Deploy backend ke hosting HTTPS (Hugging Face Spaces Docker / Cloud Run / VPS).
 - [ ] Ganti `TASK_BREAKER_BASE_URL` dari `http://127.0.0.1:7860/` ke URL produksi; batasi cleartext `localhost` hanya untuk debug.
-- [ ] Kuota/rate limit per pengguna untuk mencegah penyalahgunaan API key LLM.
+- [ ] Kuota/rate limit per pengguna untuk mencegah penyalahgunaan API key LLM. (Kuota harian Free/Premium sudah ada di klien lewat `PremiumStore`; rate limit di sisi server belum.)
 - [ ] Moderasi konten AI + mekanisme lapor konten di dalam aplikasi (wajib Play).
 - [ ] Penanganan topik krisis pada chat companion (arahkan ke bantuan profesional).
 
@@ -35,6 +35,7 @@ Repo backend: [bebret/AI-Task-Breaker](https://github.com/bebret/AI-Task-Breaker
 
 - [ ] Ganti `applicationId` `com.example.pacefuly` ke ID final (mis. `com.pacefuly.app`).
 - [ ] Release signing config + keystore (keystore tidak ikut di-commit), aktifkan Play App Signing.
+- [ ] Daftarkan produk langganan Premium di Play Console: product ID `pacefuly_premium_monthly` (subscription, base plan bulanan), lalu uji pembelian di internal testing dengan akun lisensi.
 - [ ] URL kebijakan privasi publik.
 - [ ] Formulir Data safety (akun, konten chat, data kamera bila relevan).
 - [ ] Content rating & target audience (remaja/dewasa, bukan anak-anak).
