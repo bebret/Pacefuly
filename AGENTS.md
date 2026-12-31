@@ -120,4 +120,5 @@ pekerjaan berikutnya: [`TODO.md`](./TODO.md).
 - Google Sign-In via Firebase + penyimpanan sesi terenkripsi.
 - Kesiapan Play Store: produk langganan di Play Console, `applicationId` final,
   signing, privacy policy, Data safety, content rating, aset toko, closed
-  testing; CI GitHub Actions; keep rules R8; unit test TaskBreaker/Focus.
+  testing; unit test TaskBreaker/Focus. CI (`.github/workflows/ci.yml`),
+  predictive back, dan keep rules R8 sudah ada.
